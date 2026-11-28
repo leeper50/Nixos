@@ -63,7 +63,6 @@
     };
   };
   networking.hostName = globals.hostName;
-  nixpkgs.hostPlatform = "aarch64-darwin";
   programs.fish.enable = true;
   services.tailscale.enable = true;
   system.configurationRevision = self.rev or self.dirtyRev or null;

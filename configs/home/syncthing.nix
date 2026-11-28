@@ -207,20 +207,6 @@ in
           };
         };
       })
-      (lib.optionalAttrs (systemType == "Standalone") {
-        systemd.user.services.build-stignore = {
-          Unit = {
-            Description = "Populate .stignore files for all shares.";
-            Before = [ "syncthing.service" ];
-          };
-          Service = {
-            ExecStart = lib.getExe buildStignore;
-            RemainAfterExit = true;
-            Type = "oneshot";
-          };
-          Install.WantedBy = [ "default.target" ];
-        };
-      })
       (lib.optionalAttrs (systemType == "NixDarwin") {
         launchd.agents.build-stignore = {
           enable = true;
@@ -229,8 +215,6 @@ in
             RunAtLoad = true;
           };
         };
-      })
-      (lib.optionalAttrs (systemType != "Nixos") {
         services.syncthing.guiCredentials = {
           passwordFile = config.age.secrets."user_walter_clear.age".path;
           username = "walter";

@@ -1,5 +1,6 @@
 {
-  description = "Home Manager configuration";
+  description = "NixOS, nix-darwin, and Proxmox VM configurations";
+
   inputs = {
     agenix = {
       url = "github:yaxitech/ragenix";
@@ -52,15 +53,19 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
+
   outputs =
     inputs:
     let
-      inherit (inputs)
-        darwin
-        nixpkgs
-        nur
-        ;
-      inherit (nixpkgs) lib;
+      inherit (inputs.nixpkgs) lib;
+
+      # Systems that get a dev shell, formatter and checks.
+      forAllSystems = lib.genAttrs [
+        "aarch64-darwin"
+        "x86_64-linux"
+      ];
+
+      hosts = import ./hosts;
 
       mkGlobals =
         hostName:
@@ -69,164 +74,44 @@
           sshKeys = import "${inputs.secrets}/keys.nix";
         };
 
-      # Systems that get a dev shell, formatter and checks.
-      forAllSystems = lib.genAttrs [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ];
-
-      mkPkgs =
-        system:
-        import nixpkgs {
-          inherit system;
-          overlays = [
-            inputs.nix-vscode-extensions.overlays.default
-            nur.overlays.default
-          ];
-          config.allowUnfree = true;
-        };
-
-      mkNixosSystem =
+      mkSystem =
+        name:
         {
+          class ? "nixos",
           modules,
-          name,
           profile,
+          system ? "x86_64-linux",
+          ...
         }:
-        lib.nixosSystem {
-          pkgs = mkPkgs "x86_64-linux";
+        let
+          isDarwin = class == "darwin";
+          builder = if isDarwin then inputs.darwin.lib.darwinSystem else lib.nixosSystem;
+        in
+        builder {
           specialArgs = inputs // {
-            inherit profile;
+            inherit inputs profile;
             globals = mkGlobals name;
-            systemType = "Nixos";
-            osConfig = null;
+            systemType = if isDarwin then "NixDarwin" else "Nixos";
           };
-          inherit modules;
-        };
-
-      # `proxmox` is the VM's shape for OpenTofu (see OpenTofu/main.tf for the
-      # defaults it is merged with). Only hosts that set it are created by Tofu.
-      mkHost =
-        {
-          modules,
-          profile,
-          proxmox ? null,
-        }:
-        {
-          inherit modules profile;
-        }
-        // lib.optionalAttrs (proxmox != null) { inherit proxmox; };
-
-      hosts = {
-        action-runner = mkHost {
-          modules = [
-            ./hosts/proxmox-vm
-            ./hosts/proxmox-vm/action-runner
-          ];
-          profile = "cli";
-          proxmox = {
-            node_name = "tower";
-            vm_id = 1005;
-            cores = 6;
-            memory = 8192;
-            datastore_id = "nvme_tower";
-            disk_size = 128;
-            data_disk_size = 0;
-          };
-        };
-
-        laptop = mkHost {
-          modules = [
-            ./hosts/laptop
-          ];
-          profile = "gui";
-        };
-
-        nas = mkHost {
-          modules = [
-            ./hosts/proxmox-vm
-            ./hosts/proxmox-vm/nas
-          ];
-          profile = "cli";
-          proxmox = {
-            node_name = "tower";
-            vm_id = 1004;
-            cores = 10;
-            memory = 20480;
-            datastore_id = "nvme_tower";
-            disk_size = 64;
-            data_disk_size = 200;
-            extra_disks.docker = 128;
-            pci_mappings = [
-              "tower-sata"
-              "tower-igpu"
-            ];
-            usb_mappings = [
-              "zigbee"
-              "zwave"
-            ];
-          };
-        };
-
-        racknerd = mkHost {
-          modules = [
-            ./hosts/racknerd
-          ];
-          profile = "cli";
-        };
-
-        ser8 = mkHost {
-          modules = [
-            ./hosts/ser8
-          ];
-          profile = "gui";
-        };
-
-        servercheap = mkHost {
-          modules = [
-            ./hosts/servercheap
-          ];
-          profile = "cli";
-        };
-
-        workstation = mkHost {
-          modules = [
-            ./hosts/workstation
-          ];
-          profile = "gui";
-        };
-      };
-    in
-    {
-      darwinConfigurations = {
-        "macbook" = darwin.lib.darwinSystem {
-          pkgs = mkPkgs "aarch64-darwin";
-          specialArgs = inputs // {
-            inherit inputs;
-            globals = mkGlobals "macbook";
-            systemType = "NixDarwin";
-            osConfig = null;
-            profile = "gui";
-          };
-          modules = [
-            ./hosts/macbook
+          modules = modules ++ [
+            {
+              nixpkgs = {
+                config.allowUnfree = true;
+                hostPlatform = system;
+                overlays = [
+                  inputs.nix-vscode-extensions.overlays.default
+                  inputs.nur.overlays.default
+                ];
+              };
+            }
           ];
         };
-      };
 
-      nixosConfigurations = lib.mapAttrs (
-        name: host:
-        mkNixosSystem {
-          inherit name;
-          inherit (host) modules profile;
-        }
-      ) hosts;
+      hostsByClass = targetClass: lib.filterAttrs (_: host: (host.class or "nixos") == targetClass) hosts;
 
-      # Consumed by OpenTofu as OpenTofu/vms.json; regenerated by `just tofu`.
-      proxmoxVms = lib.mapAttrs (_: host: host.proxmox) (lib.filterAttrs (_: host: host ? proxmox) hosts);
-
-      # Run by the pre-commit hook and by CI.
-      checks = forAllSystems (system: {
-        pre-commit = inputs.git-hooks.lib.${system}.run {
+      preCommitCheck = forAllSystems (
+        system:
+        inputs.git-hooks.lib.${system}.run {
           src = ./.;
           hooks = {
             deadnix.enable = true;
@@ -236,20 +121,32 @@
               settings.configPath = "_typos.toml";
             };
           };
-        };
+        }
+      );
+    in
+    {
+      darwinConfigurations = lib.mapAttrs mkSystem (hostsByClass "darwin");
+      nixosConfigurations = lib.mapAttrs mkSystem (hostsByClass "nixos");
+
+      # Consumed by OpenTofu as OpenTofu/vms.json; regenerated by `just tofu`.
+      proxmoxVms = lib.mapAttrs (_: host: host.proxmox) (lib.filterAttrs (_: host: host ? proxmox) hosts);
+
+      # Run by the pre-commit hook and by CI.
+      checks = forAllSystems (system: {
+        pre-commit = preCommitCheck.${system};
       });
 
       devShells = forAllSystems (
         system:
         let
-          pkgs = mkPkgs system;
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
         in
         {
           default = pkgs.mkShell {
             # Installs the git pre-commit hook on entering the shell.
-            inherit (inputs.self.checks.${system}.pre-commit) shellHook;
+            inherit (preCommitCheck.${system}) shellHook;
             packages =
-              inputs.self.checks.${system}.pre-commit.enabledPackages
+              preCommitCheck.${system}.enabledPackages
               ++ [
                 pkgs.attic-client
                 pkgs.fish
@@ -266,6 +163,6 @@
         }
       );
 
-      formatter = forAllSystems (system: (mkPkgs system).nixfmt-tree);
+      formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
     };
 }

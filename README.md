@@ -1,6 +1,6 @@
 # Nix Configuration Overview
 
-This repository contains my Nix configurations across various machine types, including NixOS, Nix-darwin, and Nix-standalone with Home Manager. 
+This repository contains my Nix configurations for NixOS and Nix-darwin systems.
 
 To customize this configuration for your needs:
 
@@ -14,7 +14,7 @@ It is recommended to place this repository in `$HOME/Nix`, as shell functions ex
 To add a new host:
 1. Make a folder in the `hosts` folder with its hostname.
 2. Setup the host's default.nix file with its specific configs and imports from `/configs`.
-3. Set up its flake.nix entry.
+3. Set up its entry in `hosts/default.nix`.
 
 The folder structure is:
 ```
@@ -41,12 +41,12 @@ Files in `/config/home` may be used by any home-manager systems.
 
 ## Proxmox VMs
 
-VMs are created with OpenTofu (`/OpenTofu`) and installed with nixos-anywhere (`just vm-builder`). A VM's Proxmox shape (node, VM id, cores, memory, disks) is set in its `flake.nix` entry as `proxmox = { ... }`. That attribute is exported as `.#proxmoxVms`, written to `OpenTofu/vms.json`, and merged with the defaults in `OpenTofu/main.tf`. Disk serials are `<host>-root` and `<host>-data`, which the disko configs read through `/dev/disk/by-id/virtio-*`.
+VMs are created with OpenTofu (`/OpenTofu`) and installed with nixos-anywhere (`just vm-builder`). A VM's Proxmox shape (node, VM id, cores, memory, disks) is set in its `hosts/default.nix` entry as `proxmox = { ... }`. That attribute is exported as `.#proxmoxVms`, written to `OpenTofu/vms.json`, and merged with the defaults in `OpenTofu/main.tf`. Disk serials are `<host>-root` and `<host>-data`, which the disko configs read through `/dev/disk/by-id/virtio-*`.
 
 Tofu state is committed, encrypted. The Proxmox API token and the state passphrase are kept in `secrets/tofu_env.age`, which `just tofu` loads.
 
 To add a VM:
-1. Add the host's folder and its `flake.nix` entry, including `proxmox = { ... }`.
+1. Add the host's folder and its `hosts/default.nix` entry, including `proxmox = { ... }`.
 2. Run `just vm-builder --key <host>`, add the printed key to `secrets/keys.nix` and as a read-only deploy key on the private secrets repo, then run `ragenix -r` in `secrets/`. Commit and push there, then run `nix flake update secrets` here.
 3. Run `just tofu apply` to create the VM. This regenerates `OpenTofu/vms.json` first.
 4. Run `just vm-builder --build --root_pass <pass> [--target <ip>] <host>`.

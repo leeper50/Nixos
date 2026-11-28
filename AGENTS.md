@@ -1,8 +1,7 @@
 # AGENTS.md
 
-Nix flake for all of my machines: NixOS hosts (laptop, Proxmox VMs, VPSes), a
-nix-darwin macbook, and a standalone Home Manager workstation. Read `README.md`
-for the folder layout and the Proxmox VM workflow.
+Nix flake for all of my machines: NixOS hosts (laptop, Proxmox VMs, VPSes) and a
+nix-darwin macbook. Read `README.md` for the folder layout and the Proxmox VM workflow.
 
 ## Commands
 
@@ -51,8 +50,7 @@ for the folder layout and the Proxmox VM workflow.
 - **Shared values** (IPs, domains, subnets, username) live in `globals.nix`;
   reference `globals.*` instead of hard-coding them.
 - **Scope:** `configs/nixos` is NixOS-only, `configs/darwin` nix-darwin-only,
-  `configs/home` works under any Home Manager setup. In standalone Home
-  Manager `osConfig` is `null`, so guard any use of it.
+  `configs/home` works under any Home Manager setup.
 - **Secrets:** agenix (ragenix), kept in the private repo behind the flake's
   `secrets` input. A module takes `secrets` as an argument and declares its
   own `age.secrets.*` with `file = "${secrets}/<name>.age"`. `secrets.nix`

@@ -3,9 +3,8 @@
 {
   config,
   globals,
-  hostName ? null,
   lib,
-  osConfig ? null,
+  osConfig,
   pkgs,
   systemType,
   ...
@@ -18,10 +17,6 @@ let
   nixdOptions =
     if systemType == "NixDarwin" then
       { darwin.expr = "${nixdFlake}.darwinConfigurations.macbook.options"; }
-    else if systemType == "Standalone" then
-      {
-        home-manager.expr = "${nixdFlake}.homeConfigurations.\"${config.home.username}@${hostName}\".options";
-      }
     else
       { nixos.expr = "${nixdFlake}.nixosConfigurations.${osConfig.networking.hostName}.options"; };
 in
@@ -121,9 +116,6 @@ in
           scdaemonSettings = {
             disable-ccid = true;
             pcsc-shared = true;
-          }
-          // lib.optionalAttrs (systemType == "Standalone") {
-            pcsc-driver = "/usr/lib/libpcsclite_real.so.1";
           };
         };
         kitty = {

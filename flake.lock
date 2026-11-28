@@ -601,11 +601,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1795108936,
-        "narHash": "sha256-vZLIlCcczLPCP02GdzhI9DuPpga8sew79rrnDIXmwx8=",
+        "lastModified": 1795899981,
+        "narHash": "sha256-uF1RKmIlyeuokBHGROvfvYld7EzFxSoxhmfOXJga4Gs=",
         "ref": "refs/heads/main",
-        "rev": "030231b92a82e909b7fd9cd4f4c4c2ba73c8a204",
-        "revCount": 33,
+        "rev": "ee40a2576a6c45554f2b6bae135c2c823e6647f8",
+        "revCount": 34,
         "type": "git",
         "url": "ssh://git@fj.dellhplaptop.xyz:2222/wleeper13/nix-private.git"
       },

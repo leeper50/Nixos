@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  systemType,
   ...
 }:
 let
@@ -44,20 +43,10 @@ let
 in
 {
   options.local.packages.elegoo-slicer.enable = lib.mkEnableOption "elegoo-slicer";
-  config = lib.mkIf config.local.packages.elegoo-slicer.enable (
-    if systemType == "Standalone" then
-      {
-        home.packages = [
-          elegoo-slicer
-          elegoo-slicer-desktop
-        ];
-      }
-    else
-      {
-        environment.systemPackages = [
-          elegoo-slicer
-          elegoo-slicer-desktop
-        ];
-      }
-  );
+  config = lib.mkIf config.local.packages.elegoo-slicer.enable {
+    environment.systemPackages = [
+      elegoo-slicer
+      elegoo-slicer-desktop
+    ];
+  };
 }

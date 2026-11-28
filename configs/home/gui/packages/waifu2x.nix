@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  systemType,
   ...
 }:
 let
@@ -35,10 +34,7 @@ let
 in
 {
   options.local.packages.waifu2x.enable = lib.mkEnableOption "waifu2x";
-  config = lib.mkIf config.local.packages.waifu2x.enable (
-    if systemType == "Standalone" then
-      { home.packages = [ waifu2x-ncnn-vulkan ]; }
-    else
-      { environment.systemPackages = [ waifu2x-ncnn-vulkan ]; }
-  );
+  config = lib.mkIf config.local.packages.waifu2x.enable {
+    environment.systemPackages = [ waifu2x-ncnn-vulkan ];
+  };
 }

@@ -1,4 +1,4 @@
-{ pkgs, systemType, ... }:
+{ pkgs, ... }:
 {
   home.packages = with pkgs; [
     android-tools
@@ -55,7 +55,7 @@
       };
     };
     direnv.enable = true;
-    gcc.enable = systemType != "Standalone";
+    gcc.enable = true;
     gitui.enable = true;
     helix = {
       languages = {

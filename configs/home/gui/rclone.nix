@@ -1,18 +1,14 @@
 {
-  config,
   globals,
   lib,
+  osConfig,
   pkgs,
-  osConfig ? null,
-  systemType,
-  secrets,
   ...
 }:
 let
-  secretsAttrs = if osConfig != null then osConfig.age.secrets else (config.age.secrets or { });
-  b2EnvFile = secretsAttrs."restic_b2_env.age".path;
-  resticPasswordFile = secretsAttrs."restic_password_file.age".path;
-  rustfsEnvFile = secretsAttrs."restic_rustfs_env.age".path;
+  b2EnvFile = osConfig.age.secrets."restic_b2_env.age".path;
+  resticPasswordFile = osConfig.age.secrets."restic_password_file.age".path;
+  rustfsEnvFile = osConfig.age.secrets."restic_rustfs_env.age".path;
 
   sftpSettings = {
     key_file = "~/.ssh/id_ed25519";
@@ -84,7 +80,7 @@ in
           port = 445;
           user = "walter";
         };
-        secrets.pass = secretsAttrs."user_walter_clear.age".path;
+        secrets.pass = osConfig.age.secrets."user_walter_clear.age".path;
       };
       NasSftp = {
         config = sftpSettings // {
@@ -118,13 +114,7 @@ in
   };
   systemd.user.services = {
     rclone-secrets = {
-      Unit = {
-        Description = "Split combined restic secret env files into individual rclone credential files";
-      }
-      // lib.optionalAttrs (osConfig == null) {
-        Requires = [ "agenix.service" ];
-        After = [ "agenix.service" ];
-      };
+      Unit.Description = "Split combined restic secret env files into individual rclone credential files";
       Service = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -133,17 +123,4 @@ in
       Install.WantedBy = [ "default.target" ];
     };
   };
-}
-// lib.optionalAttrs (systemType == "Standalone") {
-  age.secrets =
-    lib.genAttrs
-      [
-        "restic_b2_env.age"
-        "restic_password_file.age"
-        "restic_rustfs_env.age"
-        "user_walter_clear.age"
-      ]
-      (name: {
-        file = "${secrets}/${name}";
-      });
 }

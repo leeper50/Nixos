@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  systemType,
   ...
 }:
 let
@@ -35,14 +34,7 @@ let
 in
 {
   options.local.packages.rimsort.enable = lib.mkEnableOption "rimsort";
-  config = lib.mkIf config.local.packages.rimsort.enable (
-    if systemType == "Standalone" then
-      {
-        home.packages = [ rimsort ];
-      }
-    else
-      {
-        environment.systemPackages = [ rimsort ];
-      }
-  );
+  config = lib.mkIf config.local.packages.rimsort.enable {
+    environment.systemPackages = [ rimsort ];
+  };
 }

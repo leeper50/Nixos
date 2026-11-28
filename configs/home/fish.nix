@@ -9,17 +9,10 @@
 }:
 let
   cfg = config.local.fish;
-  editor = if systemType == "Standalone" then "helix" else "hx";
+  editor = "hx";
   isDarwin = systemType == "NixDarwin";
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
-  nhTarget =
-    {
-      Nixos = "os";
-      NixDarwin = "darwin";
-      Standalone = "home";
-    }
-    .${systemType};
-  hmBackup = lib.optionalString (systemType == "Standalone") " -b home_manager_backup";
+  nhTarget = if isDarwin then "darwin" else "os";
 in
 {
   options.local.fish.gui.enable = lib.mkEnableOption "fish functions for systems with a GUI";
@@ -34,11 +27,9 @@ in
           functions = {
             build = ''
               git -C $NH_FLAKE pull;
-              nh ${nhTarget} build${
-                if systemType == "Standalone" then hmBackup else " --dry"
-              } --out-link ~/Nix/result
+              nh ${nhTarget} build --dry --out-link ~/Nix/result
             '';
-            clean = if systemType == "Standalone" then "nh clean user" else "sudo nh clean all";
+            clean = "sudo nh clean all";
             fish_prompt = {
               description = "Write out the prompt";
               body = ''
@@ -73,7 +64,7 @@ in
             };
             update = ''
               ${lib.optionalString (systemType == "Nixos") "sudo "}git -C $NH_FLAKE pull;
-              nh ${nhTarget} switch${hmBackup}
+              nh ${nhTarget} switch
             '';
           };
           plugins = [

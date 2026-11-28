@@ -2,8 +2,6 @@
   config,
   globals,
   lib,
-  osConfig ? null,
-  systemType,
   secrets,
   ...
 }:
@@ -12,12 +10,9 @@ let
     "walter" = [ "sftp.args='-i /home/walter/.ssh/id_ed25519'" ];
     "root" = [ "sftp.args='-i /etc/ssh/ssh_host_ed25519_key'" ];
   };
-  isNixos = systemType == "Nixos";
-  isStandalone = systemType == "Standalone";
-  secretsAttrs = if osConfig != null then osConfig.age.secrets else config.age.secrets;
-  b2EnvironmentFile = secretsAttrs."restic_b2_env.age".path;
-  passwordFile = secretsAttrs."restic_password_file.age".path;
-  rustfsEnvironmentFile = secretsAttrs."restic_rustfs_env.age".path;
+  b2EnvironmentFile = config.age.secrets."restic_b2_env.age".path;
+  passwordFile = config.age.secrets."restic_password_file.age".path;
+  rustfsEnvironmentFile = config.age.secrets."restic_rustfs_env.age".path;
   targetGenerators = {
     b2 =
       {
@@ -49,7 +44,7 @@ let
         "${name}-nas" = common // {
           environmentFile = rustfsEnvironmentFile;
           repository =
-            if (!isStandalone && config.services.tailscale.enable) then
+            if config.services.tailscale.enable then
               "s3:https://s3.nas.${globals.domains.tailnet}/dhp-backups/${location}"
             else
               "s3:https://s3.nas.${globals.domains.primary}/dhp-backups/${location}";
@@ -98,78 +93,55 @@ in
       );
     };
   };
-  config = lib.mkMerge (
-    lib.optionals isStandalone [
-      {
-        age.secretsDir = "/run/user/1000/agenix";
-        services.restic.enable = true;
-      }
-    ]
-    ++ lib.optionals isNixos [
-      {
-        assertions =
-          let
-            nasBackups = lib.attrNames (
-              lib.filterAttrs (_: backup: lib.elem "nas" backup.targets) config.local.restic.backups
-            );
-          in
-          [
-            {
-              assertion = nasBackups == [ ] || config.local.lan.enable || config.services.tailscale.enable;
-              message = "local.restic.backups [${lib.concatStringsSep ", " nasBackups}] use the nas target, must be local or use tailscale.";
-            }
-          ];
-      }
-    ]
-    ++ [
-      {
-        age.secrets =
-          lib.genAttrs
-            (
-              lib.optional (config.local.restic.backups != { }) "restic_password_file.age"
-              ++ lib.attrVals (lib.filter (target: targetSecrets ? ${target}) usedTargets) targetSecrets
-            )
-            (
-              name:
-              {
-                file = "${secrets}/${name}";
-              }
-              // lib.optionalAttrs isNixos (
-                let
-                  owner = if config.local.users.walter.enable then "walter" else "root";
-                in
-                {
-                  group = owner;
-                  inherit owner;
-                }
-              )
-            );
-        services.restic.backups = lib.concatMapAttrs (
-          name: backup:
-          let
-            common = {
-              exclude = backup.exclude;
-              extraBackupArgs = [
-                "--pack-size"
-                "64"
-              ];
-              extraOptions = if extraOptionsAttrs ? ${backup.user} then extraOptionsAttrs.${backup.user} else [ ];
-              initialize = true;
-              passwordFile = passwordFile;
-              paths = backup.paths;
-              pruneOpts = [
-                "--keep-daily 7"
-              ];
-              timerConfig.OnCalendar = "*-*-* 13:00:00"; # 1pm Daily
-            }
-            // lib.optionalAttrs isNixos { user = backup.user; };
-            location = globals.hostName + "/" + name;
-          in
-          lib.mergeAttrsList (
-            map (target: targetGenerators.${target} { inherit name common location; }) backup.targets
+  config =
+    let
+      owner = if config.local.users.walter.enable then "walter" else "root";
+      nasBackups = lib.attrNames (
+        lib.filterAttrs (_: backup: lib.elem "nas" backup.targets) config.local.restic.backups
+      );
+    in
+    {
+      assertions = [
+        {
+          assertion = nasBackups == [ ] || config.local.lan.enable || config.services.tailscale.enable;
+          message = "local.restic.backups [${lib.concatStringsSep ", " nasBackups}] use the nas target, must be local or use tailscale.";
+        }
+      ];
+      age.secrets =
+        lib.genAttrs
+          (
+            lib.optional (config.local.restic.backups != { }) "restic_password_file.age"
+            ++ lib.attrVals (lib.filter (target: targetSecrets ? ${target}) usedTargets) targetSecrets
           )
-        ) config.local.restic.backups;
-      }
-    ]
-  );
+          (name: {
+            file = "${secrets}/${name}";
+            group = owner;
+            inherit owner;
+          });
+      services.restic.backups = lib.concatMapAttrs (
+        name: backup:
+        let
+          common = {
+            exclude = backup.exclude;
+            extraBackupArgs = [
+              "--pack-size"
+              "64"
+            ];
+            extraOptions = if extraOptionsAttrs ? ${backup.user} then extraOptionsAttrs.${backup.user} else [ ];
+            initialize = true;
+            passwordFile = passwordFile;
+            paths = backup.paths;
+            pruneOpts = [
+              "--keep-daily 7"
+            ];
+            timerConfig.OnCalendar = "*-*-* 13:00:00"; # 1pm Daily
+            user = backup.user;
+          };
+          location = globals.hostName + "/" + name;
+        in
+        lib.mergeAttrsList (
+          map (target: targetGenerators.${target} { inherit name common location; }) backup.targets
+        )
+      ) config.local.restic.backups;
+    };
 }

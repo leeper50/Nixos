@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  systemType,
   ...
 }:
 let
@@ -18,10 +17,7 @@ let
 in
 {
   options.local.packages.cream-linux.enable = lib.mkEnableOption "cream-linux";
-  config = lib.mkIf config.local.packages.cream-linux.enable (
-    if systemType == "Standalone" then
-      { home.packages = [ creamlinux ]; }
-    else
-      { environment.systemPackages = [ creamlinux ]; }
-  );
+  config = lib.mkIf config.local.packages.cream-linux.enable {
+    environment.systemPackages = [ creamlinux ];
+  };
 }
