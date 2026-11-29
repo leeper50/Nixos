@@ -19,12 +19,12 @@ deploy host:
 
 # Build and cache every NixOS host and dry-run the rest, or only the ones named
 test *hosts:
-    ./scripts/eval.fish "$@"
+    ./scripts/test.fish "$@"
 
 # Run OpenTofu (plan, apply, ...) with secrets loaded and vms.json regenerated
 tofu +args:
     ./scripts/tofu.fish "$@"
 
 # Generate a VM host key (--key) or install a VM with nixos-anywhere (--build)
-vm-builder +args:
-    ./scripts/vm-builder.fish "$@"
+mkHost +args:
+    ./scripts/mkHost.fish "$@"

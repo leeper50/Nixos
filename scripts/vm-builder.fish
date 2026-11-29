@@ -2,8 +2,8 @@
 
 # Generate a VM's host key, or install it with nixos-anywhere.
 #
-#   just vm-builder --key <host>
-#   just vm-builder --build --root_pass <pass> [--target <ip>] <host>
+#   just mkHost --key <host>
+#   just mkHost --build --root_pass <pass> [--target <ip>] <host>
 #
 # --target defaults to the installer ISO's mDNS name, which every fresh VM
 # shares, so only one VM can be installed at a time unless an address is given.
