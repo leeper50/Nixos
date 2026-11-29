@@ -6,6 +6,7 @@
     ./gpu.nix
     ./hardware-configuration.nix
   ];
+  home-manager.users.walter.local.packages.ai.antigravity.enable = true;
   local = {
     mounts = {
       autoMount = true;

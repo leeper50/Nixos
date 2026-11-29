@@ -19,6 +19,85 @@ let
       { darwin.expr = "${nixdFlake}.darwinConfigurations.macbook.options"; }
     else
       { nixos.expr = "${nixdFlake}.nixosConfigurations.${osConfig.networking.hostName}.options"; };
+  vscodeExtensions = with pkgs.vscode-extensions; [
+    arrterian.nix-env-selector
+    bradlc.vscode-tailwindcss
+    charliermarsh.ruff
+    dbaeumer.vscode-eslint
+    esbenp.prettier-vscode
+    golang.go
+    jnoortheen.nix-ide
+    mkhl.direnv
+    mkhl.shfmt
+    ndonfris.fish-lsp
+    pkgs.open-vsx.jeanp413.open-remote-ssh
+    prisma.prisma
+    rust-lang.rust-analyzer
+    svelte.svelte-vscode
+    tailscale.vscode-tailscale
+    tamasfe.even-better-toml
+    vadimcn.vscode-lldb
+    vscode-icons-team.vscode-icons
+  ];
+  vscodeUserSettings = {
+    "[css]" = {
+      "editor.defaultFormatter" = "vscode.css-language-features";
+    };
+    "[html]" = {
+      "editor.defaultFormatter" = "vscode.html-language-features";
+    };
+    "[javascript]" = {
+      "editor.defaultFormatter" = "vscode.typescript-language-features";
+    };
+    "[json]" = {
+      "editor.defaultFormatter" = "vscode.json-language-features";
+    };
+    "[jsonc]" = {
+      "editor.defaultFormatter" = "vscode.json-language-features";
+    };
+    "[typescript]" = {
+      "editor.defaultFormatter" = "vscode.typescript-language-features";
+    };
+    "[yaml]" = {
+      "prettier.tabWidth" = 2;
+      "prettier.useTabs" = false;
+    };
+    "diffEditor.ignoreTrimWhitespace" = false;
+    "editor.fontLigatures" = true;
+    "editor.formatOnSave" = false;
+    "extensions.ignoreRecommendations" = true;
+    "files.associations" = {
+      "*.css" = "tailwindcss";
+    };
+    "files.autoSave" = "afterDelay";
+    "git.autofetch" = true;
+    "git.autoStash" = true;
+    "git.confirmSync" = false;
+    "git.enableSmartCommit" = true;
+    "git.fetchOnPull" = true;
+    "js/ts.updateImportsOnFileMove.enabled" = "always";
+    "lldb.suppressUpdateNotifications" = true;
+    "nix.enableLanguageServer" = true;
+    "nix.hiddenLanguageServerErrors" = [
+      "textDocument/definition"
+      "textDocument/documentSymbol"
+    ];
+    "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
+    "nix.serverSettings".nixd = {
+      formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
+      nixpkgs.expr = "import ${nixdFlake}.inputs.nixpkgs { }";
+      options = nixdOptions;
+    };
+    "prettier.tabWidth" = 4;
+    "prettier.useTabs" = true;
+    "svelte.enable-ts-plugin" = true;
+    "terminal.integrated.initialHint" = false;
+    "update.showReleaseNotes" = false;
+    "vsicons.dontShowNewVersionMessage" = true;
+    "workbench.iconTheme" = "vscode-icons";
+    "workbench.secondarySideBar.defaultVisibility" = "hidden";
+    "workbench.startupEditor" = "none";
+  };
 in
 {
   imports = [
@@ -37,6 +116,7 @@ in
   ++ lib.optional isHyprland ./desktops/hyprland.nix
   ++ lib.optional isPlasma ./desktops/plasma.nix
   ++ lib.optional isSway ./desktops/sway.nix;
+  options.local.packages.ai.antigravity.enable = lib.mkEnableOption "antigravity ide";
   config = lib.mkMerge [
     {
       fonts.fontconfig.enable = true;
@@ -196,92 +276,24 @@ in
                 };
               };
         };
+        antigravity = {
+          enable = config.local.packages.ai.antigravity.enable;
+          package =
+            if pkgs.stdenv.hostPlatform.isLinux then pkgs.pkgs.antigravity-ide-fhs else pkgs.antigravity-ide;
+          profiles.default = {
+            extensions = vscodeExtensions;
+            mutableUserSettings = true;
+            userSettings = vscodeUserSettings;
+          };
+        };
         vscodium = {
           enable = true;
           package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.vscodium-fhs else pkgs.vscodium;
           profiles = {
             default = {
-              extensions = with pkgs.vscode-extensions; [
-                arrterian.nix-env-selector
-                bradlc.vscode-tailwindcss
-                charliermarsh.ruff
-                continue.continue
-                dbaeumer.vscode-eslint
-                esbenp.prettier-vscode
-                golang.go
-                jnoortheen.nix-ide
-                mkhl.direnv
-                mkhl.shfmt
-                ndonfris.fish-lsp
-                pkgs.open-vsx.jeanp413.open-remote-ssh
-                prisma.prisma
-                rust-lang.rust-analyzer
-                svelte.svelte-vscode
-                tailscale.vscode-tailscale
-                tamasfe.even-better-toml
-                vadimcn.vscode-lldb
-                vscode-icons-team.vscode-icons
-              ];
+              extensions = vscodeExtensions ++ [ pkgs.vscode-extensions.continue.continue ];
               mutableUserSettings = true;
-              userSettings = {
-                "[css]" = {
-                  "editor.defaultFormatter" = "vscode.css-language-features";
-                };
-                "[html]" = {
-                  "editor.defaultFormatter" = "vscode.html-language-features";
-                };
-                "[javascript]" = {
-                  "editor.defaultFormatter" = "vscode.typescript-language-features";
-                };
-                "[json]" = {
-                  "editor.defaultFormatter" = "vscode.json-language-features";
-                };
-                "[jsonc]" = {
-                  "editor.defaultFormatter" = "vscode.json-language-features";
-                };
-                "[typescript]" = {
-                  "editor.defaultFormatter" = "vscode.typescript-language-features";
-                };
-                "[yaml]" = {
-                  "prettier.tabWidth" = 2;
-                  "prettier.useTabs" = false;
-                };
-                "diffEditor.ignoreTrimWhitespace" = false;
-                "editor.fontLigatures" = true;
-                "editor.formatOnSave" = false;
-                "extensions.ignoreRecommendations" = true;
-                "files.associations" = {
-                  "*.css" = "tailwindcss";
-                };
-                "files.autoSave" = "afterDelay";
-                "git.autofetch" = true;
-                "git.autoStash" = true;
-                "git.confirmSync" = false;
-                "git.enableSmartCommit" = true;
-                "git.fetchOnPull" = true;
-                "js/ts.updateImportsOnFileMove.enabled" = "always";
-                "lldb.suppressUpdateNotifications" = true;
-                "nix.enableLanguageServer" = true;
-                "nix.hiddenLanguageServerErrors" = [
-                  "textDocument/definition"
-                  "textDocument/documentSymbol"
-                ];
-                "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
-                "nix.serverSettings".nixd = {
-                  formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
-                  nixpkgs.expr = "import ${nixdFlake}.inputs.nixpkgs { }";
-                  options = nixdOptions;
-                };
-                "prettier.tabWidth" = 4;
-                "prettier.useTabs" = true;
-                "svelte.enable-ts-plugin" = true;
-                "terminal.integrated.initialHint" = false;
-                "update.showReleaseNotes" = false;
-                "vsicons.dontShowNewVersionMessage" = true;
-                "workbench.iconTheme" = "vscode-icons";
-                "workbench.secondarySideBar.defaultVisibility" = "hidden";
-                "workbench.startupEditor" = "none";
-              };
+              userSettings = vscodeUserSettings;
             };
           };
         };

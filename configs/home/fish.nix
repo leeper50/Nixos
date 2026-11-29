@@ -317,6 +317,7 @@ in
     {
       programs.fish.shellAliases = {
         edit_nix = "cd ~/Nix && hx ~/Nix";
+        en = "cd ~/Nix && hx ~/Nix";
         hm = "home-manager --flake $NH_FLAKE";
         rcat = "${pkgs.coreutils}/bin/cat";
         rls = "${pkgs.coreutils}/bin/ls";
