@@ -13,7 +13,6 @@ let
   passwordSecret = user: "user_${user}_clear.age";
   common_options = [
     "_netdev"
-    "hard"
     "nofail"
     "rw"
   ]
@@ -33,6 +32,7 @@ let
       _share:
       common_options
       ++ [
+        "hard"
         "nfsvers=4.2"
         "retrans=2"
         "timeo=600"
@@ -43,22 +43,45 @@ let
       common_options
       ++ [
         "credentials=${credentialsDir}/${share.user}"
+        "hard"
         "posix"
         "seal"
         "vers=3.1.1"
         "x-systemd.requires=smb-credentials-${share.user}.service"
       ];
+    sftp =
+      share:
+      common_options
+      ++ [
+        "allow_other"
+        "BatchMode=yes"
+        "default_permissions"
+        "IdentityFile=/home/${share.user}/.ssh/id_ed25519"
+        "Port=${toString globals.sshPort}"
+        "reconnect"
+        "ServerAliveCountMax=3"
+        "ServerAliveInterval=15"
+        "StrictHostKeyChecking=accept-new"
+        "UserKnownHostsFile=/home/${share.user}/.ssh/known_hosts"
+      ];
+  };
+  fsTypes = {
+    cifs = "cifs";
+    nfs = "nfs";
+    sftp = "fuse.sshfs";
   };
   shares = {
     media = {
       cifs = "//${nas}/Media";
       local = "/mnt/media";
       nfs = "${nas}:/mnt/data/Media";
+      sftp = "${nas}:/mnt/data/Media";
     };
     walter = {
       cifs = "//${nas}/walter";
       local = "/home/walter/Nas";
       nfs = "${nas}:/mnt/data/home/walter";
+      sftp = "${nas}:/mnt/data/home/walter";
     };
   };
   enabled = lib.filterAttrs (_: share: share.enable) cfg.shares;
@@ -76,14 +99,15 @@ in
         type = lib.types.enum [
           "cifs"
           "nfs"
+          "sftp"
         ];
-        default = "nfs";
+        default = "cifs";
         description = "Protocol used to mount the ${name} share.";
       };
       user = lib.mkOption {
         type = lib.types.enum (lib.attrNames config.local.users);
         default = "walter";
-        description = "Nas user the ${name} share logs in as when mounted over samba.";
+        description = "Nas user the ${name} share logs in as when mounted over samba or sftp.";
       };
     }) shares;
     tailnet = lib.mkEnableOption "mounting the nas over the tailnet, so the shares work off the lan";
@@ -102,8 +126,12 @@ in
         fileSystems = lib.mapAttrs' (
           name: share:
           lib.nameValuePair shares.${name}.local {
-            device = shares.${name}.${share.protocol};
-            fsType = share.protocol;
+            device =
+              if share.protocol == "sftp" then
+                "${share.user}@${shares.${name}.sftp}"
+              else
+                shares.${name}.${share.protocol};
+            fsType = fsTypes.${share.protocol};
             options = mountOptions.${share.protocol} share;
           }
         ) enabled;
@@ -139,6 +167,12 @@ in
             }
           ) smbUsers
         );
+      })
+      (lib.mkIf (usesProtocol "sftp") {
+        boot.supportedFilesystems = [ "fuse.sshfs" ];
+        environment.systemPackages = [ pkgs.sshfs ];
+        programs.fuse.userAllowOther = true;
+        system.fsPackages = [ pkgs.sshfs ];
       })
     ]
   );
