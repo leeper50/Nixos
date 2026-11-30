@@ -6,6 +6,10 @@
       url = "github:yaxitech/ragenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    bun2nix = {
+      url = "github:nix-community/bun2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     comin = {
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -99,6 +103,7 @@
                 config.allowUnfree = true;
                 hostPlatform = system;
                 overlays = [
+                  inputs.bun2nix.overlays.default
                   inputs.nix-vscode-extensions.overlays.default
                   inputs.nur.overlays.default
                 ];
