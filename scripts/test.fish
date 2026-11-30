@@ -30,6 +30,17 @@ function job_id
     string replace -ra '[^A-Za-z0-9_.-]+' _ -- $argv[1]
 end
 
+function format_duration
+    set -l total $argv[1]
+    set -l mins (math "floor($total / 60)")
+    set -l secs (math "$total % 60")
+    if test $mins -gt 0
+        echo "$mins"m "$secs"s
+    else
+        echo "$secs"s
+    end
+end
+
 function filter_hosts
     for h in $argv
         if test (count $requested_hosts) -eq 0; or contains -- $h $requested_hosts
@@ -46,6 +57,7 @@ function queue_configs
         set -l full_label "$label: $h"
         set -l id (job_id $full_label)
         begin
+            set -l start (date +%s)
             switch $label
                 case nixos
                     nh os build . -H $h --no-nom -d never -o $tmpdir/$id.result
@@ -58,6 +70,7 @@ function queue_configs
                 attic push $attic_cache (realpath $tmpdir/$id.result) >>$tmpdir/$id.out 2>&1
                 or touch $tmpdir/$id.pushfail
             end
+            echo (math (date +%s) - $start) >$tmpdir/$id.time
         end &
         echo $full_label
     end
@@ -113,6 +126,12 @@ for label in $jobs
     set -l id (job_id $label)
     # A missing or empty code (e.g. the disk filled up) counts as a failure.
     set -l code (cat $tmpdir/$id.code 2>/dev/null)
+    set -l duration (cat $tmpdir/$id.time 2>/dev/null)
+    if test -n "$duration"
+        echo "$label ("(format_duration $duration)")"
+    else
+        echo "$label"
+    end
     if test "$code" != 0
         cat $tmpdir/$id.out
         set -a failed $label
