@@ -133,7 +133,6 @@ in
     syncthing = {
       enable = true;
       folder_type = "receiveonly";
-      home = "/mnt/data/home/walter";
     };
     vaultwarden.enable = true;
   };
@@ -170,13 +169,6 @@ in
     interval = "weekly";
     fileSystems = [ "/mnt/data" ];
   };
-  systemd.services.docker = {
-    after = [ "mnt-media.mount" ];
-    requires = [ "mnt-media.mount" ];
-    unitConfig.RequiresMountsFor = [
-      "/mnt/media"
-      "/var/lib/docker"
-    ];
-  };
+  systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/mnt/media" ];
   system.stateVersion = "25.11";
 }

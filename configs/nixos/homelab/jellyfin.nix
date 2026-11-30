@@ -53,10 +53,8 @@ in
         type = "qsv";
       };
     };
-    systemd.services.jellyfin = {
-      environment.JELLYFIN_PublishedServerUrl = config.local.jellyfin.publishedServerUrl;
-      unitConfig.RequiresMountsFor = [ "/mnt/media" ];
-    };
+    systemd.services.jellyfin.environment.JELLYFIN_PublishedServerUrl =
+      config.local.jellyfin.publishedServerUrl;
     users.users.jellyfin.extraGroups = [
       "render"
       "video"
