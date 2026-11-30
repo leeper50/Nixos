@@ -42,11 +42,15 @@ in
         };
         runtimePackages = [
           config.nix.package
+          pkgs.bun
+          pkgs.bun2nix
+          pkgs.git
           pkgs.openssh
         ];
         schedule = "*:0/5";
         settings = {
           autodiscover = true;
+          binarySource = "global";
           endpoint = "https://${globals.forgejo.domain}/api/v1";
           gitAuthor = "Renovate <renovate@noreply.localhost>";
           onboarding = true;
