@@ -49,7 +49,7 @@
       cores = 10;
       memory = 20480;
       datastore_id = "nvme_tower";
-      disk_size = 64;
+      disk_size = 256;
       data_disk_size = 200;
       extra_disks.docker = 128;
       pci_mappings = [
