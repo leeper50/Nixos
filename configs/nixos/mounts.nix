@@ -16,7 +16,10 @@ let
     "nofail"
     "rw"
   ]
-  ++ lib.optional cfg.tailnet "x-systemd.after=tailscaled.service"
+  ++ lib.optionals cfg.tailnet [
+    "x-systemd.after=tailscaled-autoconnect.service"
+    "x-systemd.after=tailscaled.service"
+  ]
   ++ (
     if cfg.autoMount then
       [
@@ -43,9 +46,13 @@ let
       common_options
       ++ [
         "credentials=${credentialsDir}/${share.user}"
+        "forcegid"
+        "forceuid"
+        "gid=${share.user}"
         "hard"
         "posix"
         "seal"
+        "uid=${share.user}"
         "vers=3.1.1"
         "x-systemd.requires=smb-credentials-${share.user}.service"
       ];
