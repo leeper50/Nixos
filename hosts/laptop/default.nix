@@ -8,10 +8,7 @@
   ];
   home-manager.users.walter.local.packages.ai.antigravity.enable = true;
   local = {
-    mounts = {
-      autoMount = true;
-      tailnet = true;
-    };
+    mounts.autoMount = true;
     restic.backups.home = {
       exclude = [
         "*cache*"
