@@ -13,6 +13,7 @@ let
   passwordSecret = user: "user_${user}_clear.age";
   common_options = [
     "_netdev"
+    "noatime"
     "nofail"
     "rw"
   ]
@@ -28,16 +29,17 @@ let
         "x-systemd.idle-timeout=600"
       ]
     else
-      [ "x-systemd.mount-timeout=infinity" ]
+      [ "x-systemd.mount-timeout=30" ]
   );
   mountOptions = {
     nfs =
       _share:
       common_options
       ++ [
-        "hard"
+        "nconnect=4"
         "nfsvers=4.2"
         "retrans=2"
+        "softerr"
         "timeo=600"
       ]
       ++ lib.optional (!cfg.autoMount) "retry=10000";
@@ -45,24 +47,33 @@ let
       share:
       common_options
       ++ [
+        "actimeo=30"
         "credentials=${credentialsDir}/${share.user}"
+        "dir_mode=0775"
+        "file_mode=0664"
         "forcegid"
         "forceuid"
         "gid=${share.user}"
         "hard"
         "posix"
-        "seal"
         "uid=${share.user}"
         "vers=3.1.1"
         "x-systemd.requires=smb-credentials-${share.user}.service"
-      ];
+      ]
+      ++ lib.optional (!cfg.tailnet) "seal";
     sftp =
       share:
       common_options
       ++ [
         "allow_other"
+        "auto_cache"
         "BatchMode=yes"
+        "cache_timeout=20"
+        "Cipher=aes128-gcm@openssh"
+        "Compression=no"
         "default_permissions"
+        "dir_cache=yes"
+        "follow_symlinks"
         "IdentityFile=/home/${share.user}/.ssh/id_ed25519"
         "Port=${toString globals.sshPort}"
         "reconnect"

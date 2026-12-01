@@ -16,7 +16,7 @@ let
   sources = globals.networking.lan.subnets ++ globals.networking.tailscale.subnet;
   exportTo =
     path:
-    "${path} " + lib.concatMapStringsSep " " (s: "${s}(rw,sync,no_subtree_check,root_squash)") sources;
+    "${path} " + lib.concatMapStringsSep " " (s: "${s}(rw,async,no_subtree_check,root_squash)") sources;
 in
 {
   services.nfs = {
