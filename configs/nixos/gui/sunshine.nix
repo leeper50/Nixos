@@ -139,6 +139,7 @@ in
                 undo = "${lib.getExe matchClientMode} undo";
               }
             );
+            origin_web_ui_allowed = "wan";
             sunshine_name = lib.mkDefault config.networking.hostName;
           };
         };
@@ -161,7 +162,11 @@ in
         };
         sunshine.settings = {
           cert = "${certDir}/cert.pem";
-          csrf_allowed_origins = "sunshine.${globals.domains.deviceTailnet}";
+          csrf_allowed_origins = lib.concatMapStringsSep "," (d: "https://sunshine.${d}") [
+            globals.domains.devicePrimary
+            globals.domains.deviceTailnet
+            globals.domains.deviceZerotier
+          ];
           pkey = "${certDir}/key.pem";
         };
       };
