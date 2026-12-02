@@ -35,7 +35,7 @@ in
           allowPing = true;
           enable = true;
         };
-        nameservers = globals.networking.nameservers.public;
+        nameservers = lib.mkDefault globals.networking.nameservers.public;
         networkmanager.enable = true;
         nftables.enable = true;
       };
