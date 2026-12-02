@@ -48,4 +48,5 @@ in
 lib.listToAttrs (
   (mkHosts config.local.caddy.domain true)
   ++ lib.optionals config.services.tailscale.enable (mkHosts globals.domains.deviceTailnet false)
+  ++ lib.optionals config.services.zerotierone.enable (mkHosts globals.domains.deviceZerotier false)
 )

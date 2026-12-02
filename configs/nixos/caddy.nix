@@ -183,6 +183,17 @@ in
                 useACMEHost = globals.domains.deviceTailnet;
               };
             })
+            (lib.mkIf config.services.zerotierone.enable {
+              "*.${globals.domains.deviceZerotier}" = {
+                extraConfig = "abort";
+                serverAliases = [ globals.domains.deviceZerotier ];
+                useACMEHost = globals.domains.deviceZerotier;
+              };
+              "w.${globals.domains.deviceZerotier}" = {
+                extraConfig = "reverse_proxy localhost:${toString config.services.whoami.port}";
+                useACMEHost = globals.domains.deviceZerotier;
+              };
+            })
           ];
         };
         whoami.enable = true;

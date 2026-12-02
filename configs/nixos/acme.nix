@@ -72,5 +72,9 @@
       # Add tailscale machine cert to attrSet.
       local.acme.certs."${globals.domains.deviceTailnet}" = { };
     })
+    (lib.mkIf (config.local.acme.enable && config.services.zerotierone.enable) {
+      # Add zerotier machine cert to attrSet.
+      local.acme.certs."${globals.domains.deviceZerotier}" = { };
+    })
   ];
 }

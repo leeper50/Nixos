@@ -7,8 +7,10 @@ let
   domains = rec {
     devicePrimary = "${hostName}.${primary}";
     deviceTailnet = "${hostName}.${tailnet}";
+    deviceZerotier = "${hostName}.${zerotier}";
     primary = "dellhp.party";
     tailnet = "ts.${primary}";
+    zerotier = "zt.${primary}";
   };
 in
 {
