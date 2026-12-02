@@ -145,32 +145,28 @@ in
     tailscale = rec {
       hosts = {
         action-runner = {
-          ipv4 = "100.64.0.12";
-          ipv6 = "fd7a:115c:a1e0::c";
-        };
-        laptop = {
-          ipv4 = "100.64.0.9";
-          ipv6 = "fd7a:115c:a1e0::9";
-        };
-        nas = {
-          ipv4 = "100.64.0.8";
-          ipv6 = "fd7a:115c:a1e0::8";
-        };
-        racknerd = {
           ipv4 = "100.64.0.3";
           ipv6 = "fd7a:115c:a1e0::3";
         };
-        ser8 = {
-          ipv4 = "100.64.0.13";
-          ipv6 = "fd7a:115c:a1e0::d";
+        laptop = {
+          ipv4 = "100.64.0.4";
+          ipv6 = "fd7a:115c:a1e0::4";
         };
-        servercheap = {
+        nas = {
           ipv4 = "100.64.0.2";
           ipv6 = "fd7a:115c:a1e0::2";
         };
-        workstation = {
-          ipv4 = "100.64.0.14";
-          ipv6 = "fd7a:115c:a1e0::e";
+        racknerd = {
+          ipv4 = "100.64.0.5";
+          ipv6 = "fd7a:115c:a1e0::5";
+        };
+        ser8 = {
+          ipv4 = "100.64.0.6";
+          ipv6 = "fd7a:115c:a1e0::6";
+        };
+        servercheap = {
+          ipv4 = "100.64.0.1";
+          ipv6 = "fd7a:115c:a1e0::1";
         };
       };
       ipv4 = "100.64.0.0/10";

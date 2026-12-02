@@ -64,16 +64,6 @@ in
           group = "headscale";
           owner = "headscale";
         };
-        "headplane_oidc_client_secret.age" = {
-          file = "${secrets}/headplane_oidc_client_secret.age";
-          group = "headscale";
-          owner = "headscale";
-        };
-        "headscale_oidc_client_secret.age" = {
-          file = "${secrets}/headscale_oidc_client_secret.age";
-          group = "headscale";
-          owner = "headscale";
-        };
       };
       services.headscale = {
         enable = true;
@@ -99,12 +89,26 @@ in
         };
       };
     })
-    (lib.mkIf (config.local.headscale.enable && config.local.authelia.enable) {
+    (lib.mkIf (config.local.headscale.enable && config.local.kanidm.enable) {
+      age.secrets = {
+        "headplane_oidc_client_secret.age" = {
+          file = "${secrets}/headplane_oidc_client_secret.age";
+          group = "kanidm";
+          mode = "0440";
+          owner = "headscale";
+        };
+        "headscale_oidc_client_secret.age" = {
+          file = "${secrets}/headscale_oidc_client_secret.age";
+          group = "kanidm";
+          mode = "0440";
+          owner = "headscale";
+        };
+      };
       services.headscale.settings = {
         oidc = {
           client_id = "headscale";
           client_secret_path = pass."headscale_oidc_client_secret.age".path;
-          issuer = "https://login.${config.local.authelia.domain}";
+          issuer = "https://login.${config.local.kanidm.domain}/oauth2/openid/headscale";
           only_start_if_oidc_is_available = true;
           pkce = {
             enabled = true;
@@ -122,14 +126,14 @@ in
         oidc = {
           client_id = "headplane";
           client_secret_path = pass."headplane_oidc_client_secret.age".path;
-          issuer = "https://login.${config.local.authelia.domain}";
+          issuer = "https://login.${config.local.kanidm.domain}/oauth2/openid/headplane";
           token_endpoint_auth_method = "client_secret_basic";
           use_pkce = true;
         };
       };
       systemd.services.headscale = {
-        after = [ "authelia-main.service" ];
-        wants = [ "authelia-main.service" ];
+        after = [ "kanidm.service" ];
+        wants = [ "kanidm.service" ];
       };
     })
     (lib.mkIf (config.local.headscale.enable && config.services.caddy.enable) {

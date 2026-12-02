@@ -3,6 +3,7 @@
   imports = [
     ../../configs/nixos
     ../../configs/nixos/homelab/gatus.nix
+    ../../configs/nixos/homelab/headscale.nix
     ../../configs/nixos/homelab/kanidm.nix
     ../../configs/nixos/homelab/murmur.nix
     ../../configs/nixos/homelab/proxies.nix
@@ -15,6 +16,7 @@
       enable = true;
     };
     gatus.enable = true;
+    headscale.enable = true;
     kanidm.enable = true;
     murmur = {
       enable = true;
