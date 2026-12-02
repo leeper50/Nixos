@@ -1,3 +1,9 @@
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token with Zone:Read and DNS:Edit permissions for the primary zone."
+  type        = string
+  sensitive   = true
+}
+
 variable "proxmox_endpoint" {
   description = "Base URL of the Proxmox VE API."
   type        = string

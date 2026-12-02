@@ -2,21 +2,20 @@
 {
   imports = [
     ../../configs/nixos
-    ../../configs/nixos/homelab/authelia.nix
     ../../configs/nixos/homelab/gatus.nix
-    ../../configs/nixos/homelab/headscale.nix
+    ../../configs/nixos/homelab/kanidm.nix
     ../../configs/nixos/homelab/murmur.nix
     ../../configs/nixos/homelab/proxies.nix
+    ../../configs/nixos/homelab/zerotier.nix
     ./hardware-configuration.nix
   ];
   local = {
-    authelia.enable = true;
     caddy = {
       domain = globals.domains.primary;
       enable = true;
     };
     gatus.enable = true;
-    headscale.enable = true;
+    kanidm.enable = true;
     murmur = {
       enable = true;
       name = "Freedom General";
@@ -30,6 +29,7 @@
       };
       microsocks.enable = true;
     };
+    zerotier.enable = true;
   };
   networking = {
     defaultGateway = {

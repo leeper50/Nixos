@@ -23,6 +23,10 @@ in
       default = true;
       type = lib.types.bool;
     };
+    zerotier.enable = lib.mkOption {
+      default = true;
+      type = lib.types.bool;
+    };
   };
   config = lib.mkMerge [
     {
@@ -30,7 +34,6 @@ in
         firewall = {
           allowPing = true;
           enable = true;
-          trustedInterfaces = [ "tailscale0" ];
         };
         nameservers = globals.networking.nameservers.public;
         networkmanager.enable = true;
@@ -39,12 +42,24 @@ in
     }
     (lib.mkIf (config.local.networking.tailscale.enable) {
       age.secrets."headscale_preauth_key.age".file = "${secrets}/headscale_preauth_key.age";
+      networking.firewall.trustedInterfaces = [
+        "tailscale0"
+      ];
       services.tailscale = {
         authKeyFile = config.age.secrets."headscale_preauth_key.age".path;
         enable = true;
         extraUpFlags = [
           "--login-server=https://hd.${globals.domains.primary}"
         ];
+      };
+    })
+    (lib.mkIf (config.local.networking.zerotier.enable) {
+      networking.firewall.trustedInterfaces = [
+        "zt+"
+      ];
+      services.zerotierone = {
+        enable = true;
+        joinNetworks = [ "8e9cd4042e417300" ];
       };
     })
     (lib.mkIf (config.local.lan.enable) {

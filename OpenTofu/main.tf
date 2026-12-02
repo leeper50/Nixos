@@ -1,5 +1,9 @@
 terraform {
   required_providers {
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
     proxmox = {
       source  = "bpg/proxmox"
       version = "0.124.0"
@@ -27,6 +31,10 @@ terraform {
       enforced = true
     }
   }
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_api_token
 }
 
 provider "proxmox" {
