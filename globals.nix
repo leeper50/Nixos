@@ -12,6 +12,17 @@ let
     tailnet = "ts.${primary}";
     zerotier = "zt.${primary}";
   };
+  mkHostRecords =
+    domain:
+    lib.mapAttrs' (
+      n: v:
+      lib.nameValuePair "${n}.${domain}" (
+        lib.filter (a: a != null) [
+          v.ipv4
+          v.ipv6
+        ]
+      )
+    );
 in
 {
   attic = {
@@ -31,7 +42,7 @@ in
   inherit hostName;
   locale = "en_US.UTF-8";
   inherit sshKeys;
-  networking = {
+  networking = rec {
     docker = rec {
       ipv4 = "172.30.0.0/16";
       ipv6 = "fd06:6a55:3bd2:ed3d::/64";
@@ -68,15 +79,9 @@ in
           "2606:cc0:11:2351::1"
         ];
       }
-      // lib.mapAttrs' (
-        n: v:
-        lib.nameValuePair (n + ".${domains.primary}") (
-          lib.filter (a: a != null) [
-            v.ipv4
-            v.ipv6
-          ]
-        )
-      ) hosts;
+      // mkHostRecords domains.primary hosts
+      // mkHostRecords domains.tailnet tailscale.hosts
+      // mkHostRecords domains.zerotier zerotier.hosts;
       hosts = {
         action-runner = {
           ipv4 = "10.0.0.34";
@@ -171,8 +176,8 @@ in
           ipv6 = "fd7a:115c:a1e0::1";
         };
         workstation = {
-          ipv4 = "100.64.0.6";
-          ipv6 = "fd7a:115c:a1e0::6";
+          ipv4 = "100.64.0.7";
+          ipv6 = "fd7a:115c:a1e0::7";
         };
       };
       ipv4 = "100.64.0.0/10";
