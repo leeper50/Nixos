@@ -17,6 +17,7 @@
     ../syncthing.nix
     ../u2f.nix
     ./nix-ld.nix
+    ./rdp.nix
     ./sessions.nix
     ./sunshine.nix
     disko.nixosModules.disko

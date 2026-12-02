@@ -27,6 +27,7 @@
       walter.enable = false;
     };
     packages.ai.ollama.context_length = 32768;
+    rdp.enable = true;
     sunshine = {
       enable = true;
       output = "DP-1";
