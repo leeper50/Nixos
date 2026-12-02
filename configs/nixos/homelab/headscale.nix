@@ -2,50 +2,12 @@
   config,
   globals,
   lib,
-  self,
   secrets,
   ...
 }:
 let
   pass = config.age.secrets;
   headscaleDomain = "hd.${config.local.caddy.domain}";
-
-  # Setup explicit extra records from caddy virtual host from each machine.
-  tailnetRecords = lib.concatLists (
-    lib.mapAttrsToList
-      (
-        hostName: hostConfig:
-        let
-          ips = globals.networking.tailscale.hosts.${hostName};
-          suffix = ".${hostName}.${globals.domains.tailnet}";
-          names = lib.filter (name: lib.hasSuffix suffix name && !lib.hasPrefix "*" name) (
-            lib.attrNames hostConfig.services.caddy.virtualHosts
-          );
-        in
-        lib.optionals (hostConfig.services.tailscale.enable && hostConfig.services.caddy.enable) (
-          lib.concatMap (name: [
-            {
-              inherit name;
-              type = "A";
-              value = ips.ipv4;
-            }
-            {
-              inherit name;
-              type = "AAAA";
-              value = ips.ipv6;
-            }
-          ]) names
-        )
-      )
-      (
-        lib.filterAttrs (hostName: _: globals.networking.tailscale.hosts ? ${hostName}) (
-          lib.mapAttrs (_: system: system.config) self.nixosConfigurations
-          // {
-            ${config.networking.hostName} = config;
-          }
-        )
-      )
-  );
 in
 {
   options.local.headscale = {
@@ -70,8 +32,7 @@ in
         settings = {
           dns = {
             base_domain = "${globals.domains.tailnet}";
-            extra_records = tailnetRecords;
-            magic_dns = true;
+            magic_dns = false;
             override_local_dns = false;
           };
           server_url = "https://${headscaleDomain}";
