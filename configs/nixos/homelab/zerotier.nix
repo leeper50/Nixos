@@ -122,6 +122,7 @@ in
             RemainAfterExit = true;
             RuntimeDirectory = baseNameOf envDir;
             RuntimeDirectoryMode = "0700";
+            RuntimeDirectoryPreserve = "yes";
             Type = "oneshot";
           };
         };

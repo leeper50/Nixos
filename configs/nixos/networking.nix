@@ -39,6 +39,7 @@ in
         networkmanager.enable = true;
         nftables.enable = true;
       };
+      services.resolved.enable = lib.mkDefault true;
     }
     (lib.mkIf (config.local.networking.tailscale.enable) {
       age.secrets."headscale_preauth_key.age".file = "${secrets}/headscale_preauth_key.age";
@@ -49,6 +50,7 @@ in
         authKeyFile = config.age.secrets."headscale_preauth_key.age".path;
         enable = true;
         extraUpFlags = [
+          "--accept-dns=false"
           "--login-server=https://hd.${globals.domains.primary}"
         ];
       };
