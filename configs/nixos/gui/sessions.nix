@@ -63,8 +63,19 @@ in
         defaultSession = "user";
         sddm = {
           enable = true;
+          extraPackages = with pkgs.kdePackages; [
+            breeze-icons
+            kirigami
+            libplasma
+            plasma-workspace
+            plasma5support
+            qt5compat
+            qtsvg
+            qtvirtualkeyboard
+          ];
           # Always preselect the Default session, not the previous user's pick.
           settings.Users.RememberLastSession = false;
+          theme = "breeze";
           wayland = {
             compositor = "kwin";
             enable = true;
@@ -73,6 +84,17 @@ in
         sessionPackages = [ userSession ];
       };
     }
+    # Plasma installs these itself. Link only the login theme and its cursors
+    # from plasma-desktop and breeze, not their apps and autostart entries.
+    (lib.mkIf (!uses "plasma") {
+      environment.systemPackages = [
+        (pkgs.runCommand "sddm-theme-breeze" { } ''
+          mkdir -p $out/share/sddm/themes $out/share/icons
+          ln -s ${pkgs.kdePackages.plasma-desktop}/share/sddm/themes/breeze $out/share/sddm/themes/breeze
+          ln -s ${pkgs.kdePackages.breeze}/share/icons/breeze_cursors $out/share/icons/breeze_cursors
+        '')
+      ];
+    })
     (lib.mkIf (uses "hyprland" || uses "sway") {
       environment.systemPackages =
         with pkgs;
