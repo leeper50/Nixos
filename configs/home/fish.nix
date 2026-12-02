@@ -13,6 +13,13 @@ let
   isDarwin = systemType == "NixDarwin";
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
   nhTarget = if isDarwin then "darwin" else "os";
+  noNewlineEditor = pkgs.writeShellScript "editor-no-newline" ''
+    file="$1"
+    "''${EDITOR:-${editor}}" "$file" || exit $?
+    if [ -s "$file" ] && [ "$(${pkgs.coreutils}/bin/tail -c 1 "$file" | ${pkgs.coreutils}/bin/wc -l)" -eq 1 ]; then
+      ${pkgs.coreutils}/bin/truncate -s -1 "$file"
+    fi
+  '';
 in
 {
   options.local.fish.gui.enable = lib.mkEnableOption "fish functions for systems with a GUI";
@@ -61,6 +68,10 @@ in
 
                 echo -n -s (prompt_login)' ' (set_color $color_cwd) (prompt_pwd) $normal (fish_vcs_prompt) $normal " "$prompt_status $suffix " "
               '';
+            };
+            ragenix_edit = {
+              description = "Edit a ragenix secret without a trailing newline";
+              body = "ragenix --editor ${noNewlineEditor} -e $argv";
             };
             update = ''
               ${lib.optionalString (systemType == "Nixos") "sudo "}git -C $NH_FLAKE pull;
