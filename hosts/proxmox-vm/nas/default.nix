@@ -13,6 +13,7 @@ in
   imports = [
     ../../../configs/nixos/homelab/adguardhome.nix
     ../../../configs/nixos/homelab/attic.nix
+    ../../../configs/nixos/homelab/backrest.nix
     ../../../configs/nixos/homelab/bentopdf.nix
     ../../../configs/nixos/homelab/docker.nix
     ../../../configs/nixos/homelab/forgejo.nix
@@ -59,6 +60,7 @@ in
   local = {
     adguardhome.enable = true;
     attic.enable = true;
+    backrest.enable = true;
     beszel = {
       agent.intelGpu = true;
       hub.enable = true;
