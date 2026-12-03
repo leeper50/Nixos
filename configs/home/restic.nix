@@ -2,6 +2,7 @@
   config,
   globals,
   lib,
+  pkgs,
   secrets,
   ...
 }:
@@ -31,7 +32,7 @@ let
           environmentFile = b2EnvironmentFile;
           paths = [ ];
           repository = "b2:dhp-backups:${location}";
-          timerConfig.OnCalendar = "Sun *-*-* 13:00:00"; # weekly
+          timerConfig.OnCalendar = "Sun *-*-* 15:00:00"; # weekly
         };
       };
     nas =
@@ -122,6 +123,12 @@ in
         name: backup:
         let
           common = {
+            backupPrepareCommand = "${lib.getExe pkgs.restic} unlock";
+            backupCleanupCommand = ''
+              if [ "$SERVICE_RESULT" = "success" ]; then
+                ${lib.getExe pkgs.restic} stats --mode raw-data
+              fi
+            '';
             exclude = backup.exclude;
             extraBackupArgs = [
               "--pack-size"
