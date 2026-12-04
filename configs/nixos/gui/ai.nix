@@ -1,5 +1,5 @@
 /*
-  AI package configuration module for managing Ollama and related AI services.
+  Ollama module for the local AI stack.
 
   This module provides configuration for:
   - Ollama server with Vulkan support
@@ -7,7 +7,7 @@
   - Systemd service to inhibit sleep while models are loaded
   - Caddy reverse proxy integration
 
-  Enable with: local.packages.ai.ollama.enable = true;
+  Enable with: local.ollama.enable = true;
 */
 {
   config,
@@ -60,6 +60,7 @@ in
       };
       enable = lib.mkEnableOption "ollama";
     };
+    unsloth.enable = lib.mkEnableOption "unsloth-desktop";
   };
 
   config = lib.mkMerge [
@@ -97,6 +98,11 @@ in
       services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
         ai = "reverse_proxy 127.0.0.1:${toString config.services.ollama.port}";
       };
+    })
+    (lib.mkIf cfg.unsloth.enable {
+      environment.systemPackages = [
+        pkgs.unsloth-desktop
+      ];
     })
   ];
 }

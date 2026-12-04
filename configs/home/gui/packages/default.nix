@@ -1,7 +1,6 @@
 { ... }:
 {
   imports = [
-    ./ai.nix
     ./cream-linux.nix
     ./elegoo-slicer.nix
     ./rimsort.nix

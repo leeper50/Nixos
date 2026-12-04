@@ -16,6 +16,7 @@
     ../power.nix
     ../syncthing.nix
     ../u2f.nix
+    ./ai.nix
     ./nix-ld.nix
     ./rdp.nix
     ./sessions.nix
@@ -69,7 +70,10 @@
     };
     nix-ld.enable = lib.mkDefault true;
     packages = {
-      ai.ollama.enable = lib.mkDefault true;
+      ai = {
+        ollama.enable = lib.mkDefault true;
+        unsloth.enable = lib.mkDefault true;
+      };
       cream-linux.enable = lib.mkDefault true;
       elegoo-slicer.enable = lib.mkDefault true;
       rimsort.enable = lib.mkDefault true;
