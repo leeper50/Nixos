@@ -8,7 +8,10 @@
   ...
 }:
 let
+  cfg = config.local.comin;
   hostName = config.networking.hostName;
+  hasBtrfsRoot = (config.fileSystems."/".fsType or null) == "btrfs";
+  hasBtrfsHome = (config.fileSystems."/home".fsType or null) == "btrfs";
   tokenPath = config.age.secrets."gotify_comin_token.age".path;
   url = "https://g.dellhplaptop.xyz";
 
@@ -39,6 +42,43 @@ let
     fi
   '';
 
+  # comin's postBuildCommand: runs after a build succeeds and before comin
+  # switches to the new generation. Snapshots live under /.snapshots so they
+  # aren't recursed into by btrfs when snapshotting /.
+  preDeploySnapshot = pkgs.writeShellScript "comin-btrfs-snapshot" ''
+    set -euo pipefail
+    shopt -s nullglob
+
+    if [ "''${COMIN_STATUS:-}" != "built" ] && [ "''${COMIN_STATUS:-}" != "already built" ]; then
+      exit 0
+    fi
+
+    btrfs=${lib.getExe pkgs.btrfs-progs}
+    stamp="$(${pkgs.coreutils}/bin/date +%Y%m%d-%H%M%S)-''${COMIN_GIT_SHA:0:8}"
+    keep=${toString cfg.btrfsSnapshot.keep}
+
+    mkdir -p -m 0700 /.snapshots
+
+    snapshot_subvol() {
+      local name="$1"
+      local src="$2"
+      local dir="/.snapshots/$name"
+      mkdir -p "$dir"
+      "$btrfs" subvolume snapshot -r "$src" "$dir/$stamp"
+
+      local snaps=("$dir"/*)
+      local count=''${#snaps[@]}
+      if [ "$count" -gt "$keep" ]; then
+        for old in "''${snaps[@]:0:$((count - keep))}"; do
+          "$btrfs" subvolume delete "$old"
+        done
+      fi
+    }
+
+    snapshot_subvol root /
+    ${lib.optionalString hasBtrfsHome "snapshot_subvol home /home"}
+  '';
+
   # Run by the comin-gotify timer every 5 minutes: reads the
   # comin_last_{eval,build}_failed gauges from comin's metrics exporter and
   # sends a high-priority notification when one goes from 0 to 1. The last
@@ -60,12 +100,22 @@ in
 {
   imports = [ comin.nixosModules.comin ];
   options.local.comin = {
+    btrfsSnapshot = {
+      enable = lib.mkEnableOption "btrfs snapshots of / and /home before comin deploys" // {
+        default = hasBtrfsRoot;
+      };
+      keep = lib.mkOption {
+        default = 7;
+        description = "Number of snapshots to keep per subvolume.";
+        type = lib.types.ints.positive;
+      };
+    };
     enable = lib.mkEnableOption "comin GitOps agent";
     gotify.enable = lib.mkEnableOption "gotify notifications for comin deployments and failures" // {
       default = true;
     };
   };
-  config = lib.mkIf config.local.comin.enable (
+  config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
         services.comin = {
@@ -98,7 +148,10 @@ in
           };
         };
       }
-      (lib.mkIf config.local.comin.gotify.enable {
+      (lib.mkIf cfg.btrfsSnapshot.enable {
+        services.comin.postBuildCommand = preDeploySnapshot;
+      })
+      (lib.mkIf cfg.gotify.enable {
         age.secrets."gotify_comin_token.age".file = "${secrets}/gotify_comin_token.age";
         services.comin.postDeploymentCommand = postDeploy;
         systemd.services.comin-gotify = {
