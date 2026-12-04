@@ -71,6 +71,7 @@
         iperf
         ncdu
         nmap
+        openssl
         rsync
         tcpdump
       ];

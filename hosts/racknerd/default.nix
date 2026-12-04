@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 {
   imports = [
     ../../configs/nixos
@@ -7,9 +7,6 @@
     ./hardware-configuration.nix
   ];
   boot.tmp.cleanOnBoot = true;
-  environment.systemPackages = with pkgs; [
-    openssl
-  ];
   local = {
     proxies.microsocks.enable = true;
     caddy = {
