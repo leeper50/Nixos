@@ -16,7 +16,7 @@
     };
     darwin = {
       url = "github:nix-darwin/nix-darwin/master";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     disko = {
       url = "github:nix-community/disko";
@@ -24,27 +24,32 @@
     };
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager-unstable = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # Open VSX and VS Code Marketplace extensions not packaged in nixpkgs.
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nur = {
       url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.home-manager.follows = "home-manager-unstable";
     };
     # Agenix secrets, keys.nix and secrets.nix live in a private repo. Every
     # host fetches it over SSH with its host key (see configs/nixos/ssh.nix).
@@ -54,14 +59,14 @@
     };
     stylix = {
       url = "github:nix-community/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
 
   outputs =
     inputs:
     let
-      inherit (inputs.nixpkgs) lib;
+      inherit (inputs.nixpkgs-unstable) lib;
 
       # Systems that get a dev shell, formatter and checks.
       forAllSystems = lib.genAttrs [
@@ -81,6 +86,7 @@
       mkSystem =
         name:
         {
+          channel ? "stable",
           class ? "nixos",
           modules,
           profile,
@@ -89,11 +95,44 @@
         }:
         let
           isDarwin = class == "darwin";
-          builder = if isDarwin then inputs.darwin.lib.darwinSystem else lib.nixosSystem;
+          isGui = profile == "gui";
+          isUnstable =
+            if channel == "unstable" then
+              true
+            else if channel == "stable" then
+              false
+            else
+              throw "Unknown channel '${channel}' for host '${name}' (expected 'stable' or 'unstable')";
+          pkgsInput = if isUnstable then inputs.nixpkgs-unstable else inputs.nixpkgs;
+          hmInput = if isUnstable then inputs.home-manager-unstable else inputs.home-manager;
+          builder = if isDarwin then inputs.darwin.lib.darwinSystem else pkgsInput.lib.nixosSystem;
+          hostInputs = {
+            inherit (inputs)
+              agenix
+              bun2nix
+              comin
+              disko
+              secrets
+              self
+              ;
+            home-manager = hmInput;
+            nixpkgs = pkgsInput;
+          }
+          // lib.optionalAttrs isGui {
+            inherit (inputs)
+              darwin
+              nix-flatpak
+              nix-vscode-extensions
+              nur
+              plasma-manager
+              stylix
+              ;
+          };
         in
         builder {
-          specialArgs = inputs // {
-            inherit inputs profile;
+          specialArgs = hostInputs // {
+            inherit profile;
+            inputs = hostInputs;
             globals = mkGlobals name;
             systemType = if isDarwin then "NixDarwin" else "Nixos";
           };
@@ -104,6 +143,8 @@
                 hostPlatform = system;
                 overlays = [
                   inputs.bun2nix.overlays.default
+                ]
+                ++ lib.optionals isGui [
                   inputs.nix-vscode-extensions.overlays.default
                   inputs.nur.overlays.default
                 ];
@@ -163,7 +204,7 @@
       devShells = forAllSystems (
         system:
         let
-          pkgs = inputs.nixpkgs.legacyPackages.${system};
+          pkgs = inputs.nixpkgs-unstable.legacyPackages.${system};
         in
         {
           default = pkgs.mkShell {
@@ -187,6 +228,6 @@
         }
       );
 
-      formatter = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      formatter = forAllSystems (system: inputs.nixpkgs-unstable.legacyPackages.${system}.nixfmt-tree);
     };
 }

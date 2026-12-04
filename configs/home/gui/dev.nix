@@ -79,7 +79,7 @@ let
     "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
     "nix.serverSettings".nixd = {
       formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
-      nixpkgs.expr = "import ${nixdFlake}.inputs.nixpkgs { }";
+      nixpkgs.expr = "import ${nixdFlake}.inputs.nixpkgs-unstable { }";
       options = nixdOptions;
     };
     "prettier.tabWidth" = 4;

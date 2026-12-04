@@ -4,9 +4,7 @@
   globals,
   home-manager,
   lib,
-  nix-flatpak,
   pkgs,
-  plasma-manager,
   profile,
   systemType,
   secrets,
@@ -35,8 +33,6 @@
           inherit
             agenix
             globals
-            nix-flatpak
-            plasma-manager
             secrets
             systemType
             ;

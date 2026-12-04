@@ -3,7 +3,9 @@
   config,
   disko,
   lib,
+  nix-flatpak,
   nur,
+  plasma-manager,
   secrets,
   stylix,
   ...
@@ -55,10 +57,18 @@
       Policy.AutoEnable = true;
     };
   };
-  home-manager.users.walter.local.browsers = {
-    chromium.enable = lib.mkDefault true;
-    firefox.enable = lib.mkDefault true;
-    librewolf.enable = lib.mkDefault true;
+  home-manager = {
+    extraSpecialArgs = {
+      inherit
+        nix-flatpak
+        plasma-manager
+        ;
+    };
+    users.walter.local.browsers = {
+      chromium.enable = lib.mkDefault true;
+      firefox.enable = lib.mkDefault true;
+      librewolf.enable = lib.mkDefault true;
+    };
   };
   local = {
     caddy.enable = lib.mkDefault true;

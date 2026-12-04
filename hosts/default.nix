@@ -5,6 +5,7 @@
 # Only hosts that set it are created by OpenTofu.
 {
   action-runner = {
+    channel = "stable";
     modules = [
       ./proxmox-vm
       ./proxmox-vm/action-runner
@@ -22,6 +23,7 @@
   };
 
   laptop = {
+    channel = "unstable";
     modules = [
       ./laptop
     ];
@@ -29,6 +31,7 @@
   };
 
   macbook = {
+    channel = "unstable";
     class = "darwin";
     modules = [
       ./macbook
@@ -38,6 +41,7 @@
   };
 
   nas = {
+    channel = "stable";
     modules = [
       ./proxmox-vm
       ./proxmox-vm/nas
@@ -64,6 +68,7 @@
   };
 
   racknerd = {
+    channel = "stable";
     modules = [
       ./racknerd
     ];
@@ -71,6 +76,7 @@
   };
 
   ser8 = {
+    channel = "unstable";
     modules = [
       ./ser8
     ];
@@ -78,6 +84,7 @@
   };
 
   servercheap = {
+    channel = "stable";
     modules = [
       ./servercheap
     ];
@@ -85,6 +92,7 @@
   };
 
   workstation = {
+    channel = "unstable";
     modules = [
       ./workstation
     ];
