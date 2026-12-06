@@ -87,6 +87,7 @@
       cream-linux.enable = lib.mkDefault true;
       elegoo-slicer.enable = lib.mkDefault true;
       rimsort.enable = lib.mkDefault true;
+      sonora.enable = lib.mkDefault true;
       surge.enable = lib.mkDefault true;
       waifu2x.enable = lib.mkDefault true;
     };

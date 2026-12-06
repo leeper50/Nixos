@@ -57,6 +57,7 @@
       url = "git+ssh://git@fj.dellhplaptop.xyz:2222/wleeper13/nix-private.git";
       flake = false;
     };
+    sonora.url = "github:sonorahq/sonora/stable";
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -125,6 +126,7 @@
               nix-vscode-extensions
               nur
               plasma-manager
+              sonora
               stylix
               ;
           };
