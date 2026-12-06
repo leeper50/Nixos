@@ -72,6 +72,7 @@ in
     };
     homepage.enable = true;
     jellyfin.enable = true;
+    kavita.enable = true;
     mealie.enable = true;
     postgresql = {
       databases = [
