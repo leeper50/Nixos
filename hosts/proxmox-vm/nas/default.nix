@@ -74,6 +74,7 @@ in
     jellyfin.enable = true;
     kavita.enable = true;
     mealie.enable = true;
+    paperless.enable = true;
     postgresql = {
       databases = [
         "forgejo"
