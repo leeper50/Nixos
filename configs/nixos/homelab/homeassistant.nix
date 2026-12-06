@@ -88,6 +88,11 @@ in
         file = "${secrets}/zigbee2mqtt_secret.age";
         owner = "zigbee2mqtt";
       };
+      local.homepage.services.Zigbee2MQTT = {
+        category = "Smart Home";
+        subDomain = "zb";
+        icon = "sh-zigbee2mqtt.svg";
+      };
       local.restic.backups.services = {
         exclude = [ "/var/lib/zigbee2mqtt/log" ];
         paths = [ "/var/lib/zigbee2mqtt" ];

@@ -16,6 +16,7 @@ let
 in
 {
   options.local.docker = {
+    enable = lib.mkEnableOption "docker";
     komodo = {
       core.enable = lib.mkEnableOption "core";
       coreIP = lib.mkOption {
@@ -38,7 +39,7 @@ in
     };
   };
   config = lib.mkMerge [
-    {
+    (lib.mkIf config.local.docker.enable {
       assertions = [
         {
           assertion = !(!config.local.docker.swarm.enable && config.local.docker.swarm.manager);
@@ -66,10 +67,10 @@ in
           message = "local.docker.komodo.coreIP is set, but neither core or periphery are enabled.";
         }
       ];
-    }
+    })
 
     ### Universal configuration
-    {
+    (lib.mkIf config.local.docker.enable {
       # Allow containers to reach 443 from host's private ip
       networking.firewall = localLib.mkFirewallRules {
         service = "docker";
@@ -144,10 +145,10 @@ in
         };
       };
       users.users.walter.extraGroups = [ "docker" ];
-    }
+    })
 
     ### Komodo periphery configuration
-    (lib.mkIf config.local.docker.komodo.periphery.enable (
+    (lib.mkIf (config.local.docker.enable && config.local.docker.komodo.periphery.enable) (
       let
         komodoPeripheryStackFile = pkgs.writeText "komodo-periphery-stack-base.json" (
           builtins.toJSON {
@@ -204,7 +205,7 @@ in
     ))
 
     ### Komodo core configuration
-    (lib.mkIf config.local.docker.komodo.core.enable (
+    (lib.mkIf (config.local.docker.enable && config.local.docker.komodo.core.enable) (
       let
         komodoCoreStackFile = pkgs.writeText "komodo-core-stack-base.json" (
           builtins.toJSON {
@@ -337,7 +338,7 @@ in
     ))
 
     ### Swarm configuration
-    (lib.mkIf config.local.docker.swarm.enable {
+    (lib.mkIf (config.local.docker.enable && config.local.docker.swarm.enable) {
       boot.kernelModules = [
         "ip_vs"
         "ip_vs_rr"

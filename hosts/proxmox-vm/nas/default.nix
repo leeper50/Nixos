@@ -11,25 +11,7 @@ let
 in
 {
   imports = [
-    ../../../configs/nixos/homelab/adguardhome.nix
-    ../../../configs/nixos/homelab/attic.nix
-    ../../../configs/nixos/homelab/backrest.nix
-    ../../../configs/nixos/homelab/bentopdf.nix
-    ../../../configs/nixos/homelab/docker.nix
-    ../../../configs/nixos/homelab/forgejo.nix
-    ../../../configs/nixos/homelab/gatus.nix
-    ../../../configs/nixos/homelab/gotify.nix
-    ../../../configs/nixos/homelab/homeassistant.nix
-    ../../../configs/nixos/homelab/jellyfin.nix
-    ../../../configs/nixos/homelab/mealie.nix
-    ../../../configs/nixos/homelab/nfs.nix
-    ../../../configs/nixos/homelab/postgresql.nix
-    ../../../configs/nixos/homelab/redis.nix
-    ../../../configs/nixos/homelab/redlib.nix
-    ../../../configs/nixos/homelab/renovate.nix
-    ../../../configs/nixos/homelab/rustfs.nix
-    ../../../configs/nixos/homelab/samba.nix
-    ../../../configs/nixos/homelab/vaultwarden.nix
+    ../../../configs/nixos/homelab
     ../../../configs/nixos/syncthing.nix
     disko.nixosModules.disko
     (import ../vm-disk-config.nix {
@@ -58,19 +40,14 @@ in
   };
   hardware.enableRedistributableFirmware = true;
   local = {
+    # Homelab
     adguardhome.enable = true;
     attic.enable = true;
+    aurral.enable = true;
     backrest.enable = true;
-    beszel = {
-      agent.intelGpu = true;
-      hub.enable = true;
-    };
     bentopdf.enable = true;
-    caddy = {
-      enable = true;
-      traefikPassthrough.enable = true;
-    };
     docker = {
+      enable = true;
       komodo = {
         core.enable = true;
         coreIP = hostIPv4;
@@ -93,8 +70,8 @@ in
       mosquitto.enable = true;
       zigbee2mqtt.enable = true;
     };
+    homepage.enable = true;
     jellyfin.enable = true;
-    lan.enable = true;
     mealie.enable = true;
     postgresql = {
       databases = [
@@ -115,6 +92,18 @@ in
     };
     redlib.enable = true;
     renovate.enable = true;
+    rustfs.enable = true;
+    vaultwarden.enable = true;
+
+    beszel = {
+      agent.intelGpu = true;
+      hub.enable = true;
+    };
+    caddy = {
+      enable = true;
+      traefikPassthrough.enable = true;
+    };
+    lan.enable = true;
     restic.backups = {
       docker = {
         exclude = [
@@ -131,12 +120,10 @@ in
         user = "root";
       };
     };
-    rustfs.enable = true;
     syncthing = {
       enable = true;
       folder_type = "receiveonly";
     };
-    vaultwarden.enable = true;
   };
   networking = {
     interfaces.ens18 = {

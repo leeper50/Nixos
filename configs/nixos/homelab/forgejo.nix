@@ -53,6 +53,11 @@ in
       age.secrets."forgejo_mailer_password.age".file = "${secrets}/forgejo_mailer_password.age";
       age.secrets."forgejo_secret_key.age".file = "${secrets}/forgejo_secret_key.age";
       age.secrets."postgresql_forgejo.age".file = "${secrets}/postgresql_forgejo.age";
+      local.homepage.services.Forgejo = {
+        category = "Development";
+        subDomain = "fj";
+        icon = "sh-forgejo.svg";
+      };
       local.restic.backups.services = {
         exclude = [
           "/var/lib/forgejo/data/queues"
