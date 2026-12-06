@@ -52,7 +52,11 @@ let
 in
 {
   options.local.fail2ban = {
-    jails.caddy.enable = lib.mkEnableOption "caddy jails";
+    jails.caddy.enable = lib.mkOption {
+      description = "caddy jails";
+      default = config.services.caddy.enable;
+      type = lib.types.bool;
+    };
     jails.traefik.enable = lib.mkEnableOption "traefik jails";
   };
   config = lib.mkMerge [
