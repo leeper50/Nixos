@@ -106,10 +106,8 @@ in
       services = {
         adguardhome = {
           enable = true;
-          host = "0.0.0.0";
           mutableSettings = true;
           openFirewall = false;
-          port = ports.webui;
           settings = {
             clients.persistent = map (c: defaultClientSettings // c) taggedClients;
             dns = {
@@ -139,7 +137,10 @@ in
               safebrowsing_enabled = false;
             };
             inherit filters;
-            http.doh.insecure_enabled = true;
+            http = {
+              address = "0.0.0.0:${toString ports.webui}";
+              doh.insecure_enabled = true;
+            };
             querylog = logsSettings // {
               file_enabled = true;
               size_memory = 1000;
