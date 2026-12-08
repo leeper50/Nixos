@@ -45,6 +45,7 @@ in
     aurral.enable = true;
     backrest.enable = true;
     bentopdf.enable = true;
+    copyparty.enable = true;
     docker = {
       enable = true;
       komodo = {
