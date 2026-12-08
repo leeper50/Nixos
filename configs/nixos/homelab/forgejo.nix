@@ -13,9 +13,7 @@ let
   forgejoDomain = "fj.dellhplaptop.xyz";
   ports = {
     http = 3002;
-    # Traefik 2222 -> Forgejo 2223
     ssh = 2222;
-    sshListen = 2223;
   };
   proxySources = globals.networking.lan.swarmAddresses ++ globals.networking.docker.subnets;
 in
@@ -67,22 +65,14 @@ in
         paths = [ "/var/lib/forgejo" ];
         user = "root";
       };
-      networking.firewall = lib.mkMerge [
-        (localLib.mkFirewallRules {
-          service = "forgejo-ssh";
-          sources = proxySources;
-          tcpPorts = [ ports.sshListen ];
-        })
-        (localLib.mkFirewallRules {
-          service = "forgejo-web";
-          sources = [
-            "0.0.0.0"
-            "::/0"
-          ]
-          ++ proxySources;
-          tcpPorts = [ ports.http ];
-        })
-      ];
+      networking.firewall = localLib.mkFirewallRules {
+        service = "forgejo-ssh";
+        sources = [
+          "0.0.0.0/0"
+          "::/0"
+        ];
+        tcpPorts = [ ports.ssh ];
+      };
       services.forgejo = {
         database = {
           createDatabase = false;
@@ -136,9 +126,7 @@ in
             OFFLINE_MODE = true;
             ROOT_URL = "https://${forgejoDomain}/";
             SSH_DOMAIN = forgejoDomain;
-            SSH_LISTEN_PORT = ports.sshListen;
             SSH_PORT = ports.ssh;
-            SSH_SERVER_USE_PROXY_PROTOCOL = true;
             START_SSH_SERVER = true;
           };
           service = {
