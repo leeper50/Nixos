@@ -104,6 +104,7 @@ in
     };
     caddy = {
       enable = true;
+      extraDomains = [ "dellhplaptop.xyz" ];
       traefikProxy.enable = true;
     };
     lan.enable = true;

@@ -10,6 +10,8 @@ let
     globals.networking.lan.subnets
     ++ lib.optionals config.virtualisation.docker.enable globals.networking.docker.subnets;
   cfg = config.local.caddy;
+  allDomains = lib.unique ([ cfg.domain ] ++ cfg.extraDomains);
+  abortDomains = lib.subtractLists (lib.optionals cfg.traefikProxy.enable cfg.traefikProxy.domains) allDomains;
 in
 {
   options.local.caddy = {
@@ -18,6 +20,10 @@ in
       type = lib.types.str;
     };
     enable = lib.mkEnableOption "caddy";
+    extraDomains = lib.mkOption {
+      default = [ ];
+      type = lib.types.listOf lib.types.str;
+    };
     provider = lib.mkOption {
       default = "cloudflare";
       type = lib.types.enum [
@@ -59,20 +65,19 @@ in
     (lib.mkIf config.local.caddy.enable {
       local = {
         acme = {
-          certs = {
-            ${cfg.domain} = {
+          certs =
+            lib.genAttrs allDomains (_: {
               group = "caddy";
               provider = cfg.provider;
               wildcard = true;
-            };
-          }
-          // lib.optionalAttrs cfg.traefikProxy.enable (
-            lib.genAttrs cfg.traefikProxy.domains (_: {
-              group = "caddy";
-              provider = cfg.traefikProxy.provider;
-              wildcard = true;
             })
-          );
+            // lib.optionalAttrs cfg.traefikProxy.enable (
+              lib.genAttrs cfg.traefikProxy.domains (_: {
+                group = "caddy";
+                provider = cfg.traefikProxy.provider;
+                wildcard = true;
+              })
+            );
           enable = true;
         };
         fail2ban.jails.caddy.enable = true;
@@ -137,12 +142,17 @@ in
             }
           '';
           virtualHosts = lib.mkMerge [
+            (lib.listToAttrs (
+              map (
+                domain:
+                lib.nameValuePair "*.${domain}" {
+                  extraConfig = "abort";
+                  serverAliases = [ domain ];
+                  useACMEHost = domain;
+                }
+              ) abortDomains
+            ))
             {
-              "*.${cfg.domain}" = {
-                extraConfig = "abort";
-                serverAliases = [ cfg.domain ];
-                useACMEHost = cfg.domain;
-              };
               "w.${cfg.domain}" = {
                 extraConfig = "reverse_proxy localhost:${toString config.services.whoami.port}";
                 useACMEHost = cfg.domain;
