@@ -2,7 +2,6 @@
   disko,
   globals,
   lib,
-  localLib,
   pkgs,
   ...
 }:
@@ -104,7 +103,7 @@ in
     };
     caddy = {
       enable = true;
-      traefikPassthrough.enable = true;
+      traefikProxy.enable = true;
     };
     lan.enable = true;
     restic.backups = {
@@ -142,18 +141,6 @@ in
           prefixLength = lib.toIntBase10 globals.networking.lan.ipv6.subnetMask;
         }
       ];
-    };
-    firewall = localLib.mkFirewallRules {
-      service = "traefik";
-      sources = [
-        "0.0.0.0/0"
-        "::/0"
-      ];
-      tcpPorts = [
-        80
-        443
-      ];
-      udpPorts = [ 443 ];
     };
   };
   services.btrfs.autoScrub = {

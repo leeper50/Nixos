@@ -10,10 +10,6 @@ let
     globals.networking.lan.subnets
     ++ lib.optionals config.virtualisation.docker.enable globals.networking.docker.subnets;
   cfg = config.local.caddy;
-  traefikIps = with globals.networking.lan.hosts.nas; [
-    ipv4
-    ipv6
-  ];
 in
 {
   options.local.caddy = {
@@ -22,28 +18,34 @@ in
       type = lib.types.str;
     };
     enable = lib.mkEnableOption "caddy";
-    traefikPassthrough = {
-      enable = lib.mkEnableOption ''
-        Serving Caddy behind Traefik on the same host. Traefik owns 80/443 and
-        passes this host's domains through over TCP with the PROXY protocol, so
-        Caddy still sees the client's address. Caddy listens on these ports,
-        reachable only from the Docker subnets
-      '';
-      httpPort = lib.mkOption {
-        default = 8080;
-        type = lib.types.port;
-      };
-      httpsPort = lib.mkOption {
-        default = 8443;
-        type = lib.types.port;
-      };
-    };
     provider = lib.mkOption {
       default = "cloudflare";
       type = lib.types.enum [
         "cloudflare"
         "porkbun"
       ];
+    };
+    traefikProxy = {
+      domains = lib.mkOption {
+        default = [ "dellhplaptop.xyz" ];
+        type = lib.types.listOf lib.types.str;
+      };
+      enable = lib.mkEnableOption ''
+        Proxying legacy domains through Caddy to Traefik on the same host.
+        Caddy owns 80/443, terminates TLS, and forwards matching domains over
+        HTTPS to Traefik bound to localhost
+      '';
+      httpsPort = lib.mkOption {
+        default = 8443;
+        type = lib.types.port;
+      };
+      provider = lib.mkOption {
+        default = "cloudflare";
+        type = lib.types.enum [
+          "cloudflare"
+          "porkbun"
+        ];
+      };
     };
   };
   options.services.caddy.virtualHosts = lib.mkOption {
@@ -58,52 +60,48 @@ in
       local = {
         acme = {
           certs = {
-            ${config.local.caddy.domain} = {
+            ${cfg.domain} = {
               group = "caddy";
-              provider = config.local.caddy.provider;
+              provider = cfg.provider;
               wildcard = true;
             };
-          };
+          }
+          // lib.optionalAttrs cfg.traefikProxy.enable (
+            lib.genAttrs cfg.traefikProxy.domains (_: {
+              group = "caddy";
+              provider = cfg.traefikProxy.provider;
+              wildcard = true;
+            })
+          );
           enable = true;
         };
         fail2ban.jails.caddy.enable = true;
       };
       assertions = [
         {
-          assertion = !cfg.traefikPassthrough.enable || config.virtualisation.docker.enable;
-          message = "local.caddy.traefikPassthrough needs Traefik, which runs in Docker.";
+          assertion = !cfg.traefikProxy.enable || config.virtualisation.docker.enable;
+          message = "local.caddy.traefikProxy needs Traefik, which runs in Docker.";
         }
       ];
-      networking.firewall =
-        if cfg.traefikPassthrough.enable then
-          localLib.mkFirewallRules {
-            service = "caddy";
-            sources = globals.networking.docker.subnets;
-            tcpPorts = with cfg.traefikPassthrough; [
-              httpPort
-              httpsPort
+      networking.firewall = localLib.mkFirewallRules {
+        service = "caddy";
+        sources =
+          if config.local.lan.enable && !cfg.traefikProxy.enable then
+            globals.networking.lan.subnets
+            ++ lib.optionals config.virtualisation.docker.enable globals.networking.docker.subnets
+          else
+            [
+              "0.0.0.0/0"
+              "::/0"
             ];
-          }
-        else
-          localLib.mkFirewallRules {
-            service = "caddy";
-            sources =
-              if config.local.lan.enable then
-                globals.networking.lan.subnets
-                ++ lib.optionals config.virtualisation.docker.enable globals.networking.docker.subnets
-              else
-                [
-                  "0.0.0.0/0"
-                  "::/0"
-                ];
-            tcpPorts = [
-              80
-              443
-            ];
-            udpPorts = [
-              443
-            ];
-          };
+        tcpPorts = [
+          80
+          443
+        ];
+        udpPorts = [
+          443
+        ];
+      };
       services = {
         caddy = {
           email = globals.primaryEmail;
@@ -138,40 +136,37 @@ in
               }
             }
           '';
-          globalConfig =
-            lib.optionalString cfg.traefikPassthrough.enable ''
-              http_port ${toString cfg.traefikPassthrough.httpPort}
-              https_port ${toString cfg.traefikPassthrough.httpsPort}
-            ''
-            + lib.optionalString (config.local.lan.enable || cfg.traefikPassthrough.enable) ''
-              servers {
-                ${lib.optionalString config.local.lan.enable "trusted_proxies static ${
-                  lib.strings.join " " (
-                    traefikIps ++ lib.optionals cfg.traefikPassthrough.enable globals.networking.docker.subnets
-                  )
-                }"}
-                ${lib.optionalString cfg.traefikPassthrough.enable ''
-                  listener_wrappers {
-                    proxy_protocol {
-                      allow ${lib.strings.join " " globals.networking.docker.subnets}
-                    }
-                    tls
-                  }
-                ''}
-              }
-            '';
           virtualHosts = lib.mkMerge [
             {
-              "*.${config.local.caddy.domain}" = {
+              "*.${cfg.domain}" = {
                 extraConfig = "abort";
-                serverAliases = [ config.local.caddy.domain ];
-                useACMEHost = config.local.caddy.domain;
+                serverAliases = [ cfg.domain ];
+                useACMEHost = cfg.domain;
               };
-              "w.${config.local.caddy.domain}" = {
+              "w.${cfg.domain}" = {
                 extraConfig = "reverse_proxy localhost:${toString config.services.whoami.port}";
-                useACMEHost = config.local.caddy.domain;
+                useACMEHost = cfg.domain;
               };
             }
+            (lib.mkIf cfg.traefikProxy.enable (
+              lib.listToAttrs (
+                map (
+                  domain:
+                  lib.nameValuePair "*.${domain}" {
+                    extraConfig = ''
+                      reverse_proxy https://127.0.0.1:${toString cfg.traefikProxy.httpsPort} {
+                        header_up Host {http.request.host}
+                        transport http {
+                          tls_server_name {http.request.host}
+                        }
+                      }
+                    '';
+                    serverAliases = [ domain ];
+                    useACMEHost = domain;
+                  }
+                ) cfg.traefikProxy.domains
+              )
+            ))
             (lib.mkIf config.services.tailscale.enable {
               "*.${globals.domains.deviceTailnet}" = {
                 extraConfig = "abort";
