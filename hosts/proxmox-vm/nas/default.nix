@@ -67,6 +67,7 @@ in
     gatus.reporter.enable = true;
     gotify.enable = true;
     homeassistant = {
+      enable = true;
       mosquitto.enable = true;
       zigbee2mqtt.enable = true;
       zwavejs.enable = true;

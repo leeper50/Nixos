@@ -9,6 +9,7 @@
 let
   cfg = config.local.homeassistant;
   ports = {
+    homeassistant = 8123;
     mqtt = 1883;
     zigbee2mqtt = 8099;
     zwavejs = 8100;
@@ -17,6 +18,7 @@ let
 in
 {
   options.local.homeassistant = {
+    enable = lib.mkEnableOption "Home Assistant";
     mosquitto.enable = lib.mkEnableOption "the mosquitto MQTT broker";
     zigbee2mqtt = {
       adapter = lib.mkOption {
@@ -71,6 +73,55 @@ in
     };
   };
   config = lib.mkMerge [
+    (lib.mkIf cfg.enable {
+      local.homepage.services."Home Assistant" = {
+        category = "Smart Home";
+        subDomain = "ha";
+        icon = "sh-home-assistant.svg";
+      };
+      local.restic.backups.services = {
+        exclude = [
+          "/etc/docker/homeassistant/home-assistant.log*"
+          "/etc/docker/homeassistant/backups"
+        ];
+        paths = [ "/etc/docker/homeassistant" ];
+        user = "root";
+      };
+      systemd.services.docker-homeassistant = {
+        after =
+          lib.optional cfg.mosquitto.enable "mosquitto.service"
+          ++ lib.optional cfg.zigbee2mqtt.enable "zigbee2mqtt.service"
+          ++ lib.optional cfg.zwavejs.enable "zwave-js-ui.service";
+        wants =
+          lib.optional cfg.mosquitto.enable "mosquitto.service"
+          ++ lib.optional cfg.zigbee2mqtt.enable "zigbee2mqtt.service"
+          ++ lib.optional cfg.zwavejs.enable "zwave-js-ui.service";
+      };
+      virtualisation.oci-containers = {
+        backend = "docker";
+        containers.homeassistant = {
+          extraOptions = [
+            "--network=host"
+            "--health-cmd=curl -fsS -o /dev/null http://localhost:${toString ports.homeassistant}/manifest.json"
+            "--health-interval=30s"
+            "--health-retries=3"
+            "--health-start-period=120s"
+            "--health-timeout=10s"
+          ];
+          # renovate: datasource=docker
+          image = "ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6";
+          volumes = [
+            "/etc/docker/homeassistant:/config"
+            "/etc/localtime:/etc/localtime:ro"
+          ];
+        };
+      };
+    })
+    (lib.mkIf (cfg.enable && config.services.caddy.enable) {
+      services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
+        ha = "reverse_proxy 127.0.0.1:${toString ports.homeassistant}";
+      };
+    })
     (lib.mkIf cfg.mosquitto.enable {
       local.restic.backups.services = {
         paths = [ "/var/lib/mosquitto" ];
