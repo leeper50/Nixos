@@ -92,7 +92,6 @@ in
       ];
       enable = true;
     };
-    redlib.enable = true;
     renovate.enable = true;
     rustfs.enable = true;
     seerr.enable = true;
