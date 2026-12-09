@@ -49,7 +49,7 @@
         acceptTerms = true;
         defaults = {
           email = globals.primaryEmail;
-          keyType = "ec256";
+          keyType = "RSA3072";
         };
         certs = lib.mapAttrs (name: options: {
           dnsAuthoritativePropagationCheck = true;

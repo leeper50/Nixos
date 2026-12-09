@@ -17,6 +17,11 @@ in
     (lib.mkIf config.local.vaultwarden.enable {
       age.secrets."vaultwarden_env.age".file = "${secrets}/vaultwarden_env.age";
       # The database lives in postgresql, which has its own dump backup.
+      local.homepage.services.Vaultwarden = {
+        category = "Access & Security";
+        subDomain = "vault";
+        icon = "sh-vaultwarden.svg";
+      };
       local.restic.backups.services = {
         exclude = [ "/var/lib/vaultwarden/icon_cache" ];
         paths = [ "/var/lib/vaultwarden" ];

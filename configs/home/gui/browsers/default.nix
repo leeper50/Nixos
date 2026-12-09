@@ -47,7 +47,7 @@ let
   };
   proxySettings = {
     "browser.fixup.domainsuffixwhitelist.i2p" = true;
-    "network.proxy.autoconfig_url" = "https://c.dellhplaptop.xyz/public/proxy.pac";
+    "network.proxy.autoconfig_url" = "https://c.nas.dellhp.party/public/proxy.pac";
     "network.proxy.type" = 2;
     "network.proxy.no_proxies_on" = lib.strings.join "," (
       globals.networking.lan.subnets
@@ -72,7 +72,7 @@ in
     (lib.mkIf config.local.browsers.chromium.enable {
       programs.chromium = {
         commandLineArgs = [
-          "--proxy-pac-url=https://c.dellhplaptop.xyz/public/proxy.pac"
+          "--proxy-pac-url=https://c.nas.dellhp.party/public/proxy.pac"
         ];
         enable = true;
         package = chromiumPackage;

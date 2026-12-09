@@ -13,6 +13,11 @@ in
   };
   config = lib.mkMerge [
     (lib.mkIf config.local.gotify.enable {
+      local.homepage.services.Gotify = {
+        category = "Monitoring & Metrics";
+        subDomain = "g";
+        icon = "sh-gotify.svg";
+      };
       services.gotify = {
         enable = true;
         environment = {

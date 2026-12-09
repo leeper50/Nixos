@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "timezone": "America/Chicago",
   "rebaseWhen": "behind-base-branch",
   "semanticCommits": "disabled",
@@ -13,6 +15,21 @@
     "commitMessagePrefix": "flake:",
     "commitMessageAction": "bump",
     "commitMessageTopic": "inputs",
-    "schedule": ["before 5am"]
-  }
+    "schedule": [
+      "before 5am"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Docker images in Nix files",
+      "managerFilePatterns": [
+        "/\\.nix$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=docker\\s*\\n\\s*image\\s*=\\s*\"(?<depName>[^:@\"\\s]+):(?<currentValue>[^@\"\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
 }

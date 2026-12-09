@@ -23,10 +23,7 @@ in
       default = true;
       type = lib.types.bool;
     };
-    zerotier.enable = lib.mkOption {
-      default = true;
-      type = lib.types.bool;
-    };
+    zerotier.enable = lib.mkEnableOption "Zerotier Client";
   };
   config = lib.mkMerge [
     {

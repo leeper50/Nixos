@@ -15,6 +15,11 @@ in
   };
   config = lib.mkMerge [
     (lib.mkIf config.local.mealie.enable {
+      local.homepage.services.Mealie = {
+        category = "Personal";
+        subDomain = "m";
+        icon = "sh-mealie.svg";
+      };
       age.secrets."postgresql_mealie.age".file = "${secrets}/postgresql_mealie.age";
       services.mealie = {
         enable = true;

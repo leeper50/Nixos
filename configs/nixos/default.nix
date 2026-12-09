@@ -23,6 +23,7 @@
     ./caddy.nix
     ./comin.nix
     ./fail2ban.nix
+    ./homepage.nix
     ./mounts.nix
     ./networking.nix
     ./ssh.nix

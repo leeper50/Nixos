@@ -15,6 +15,11 @@ in
   };
   config = lib.mkMerge [
     (lib.mkIf config.local.redlib.enable {
+      local.homepage.services.Redlib = {
+        category = "Media Consumption";
+        subDomain = "red";
+        icon = "sh-redlib.svg";
+      };
       virtualisation.oci-containers = {
         backend = "docker";
         containers.redlib = {

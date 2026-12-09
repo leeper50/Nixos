@@ -48,6 +48,12 @@ in
         "restic_rustfs_env.age".file = "${secrets}/restic_rustfs_env.age";
       };
 
+      local.homepage.services.Backrest = {
+        category = "Access & Security";
+        subDomain = "backrest";
+        icon = "sh-backrest.svg";
+      };
+
       users = {
         groups.backrest = { };
         users.backrest = {

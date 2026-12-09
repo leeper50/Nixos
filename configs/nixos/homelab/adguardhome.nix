@@ -29,10 +29,6 @@ let
       domain: "@@||${domain}^" + lib.optionalString (l.adguard.group != "") "$ctag=${l.adguard.group}"
     ) l.domains
   ) dns-lists.allowlists;
-  ports = {
-    dns = 53;
-    webui = 3000;
-  };
   dnsSources = globals.networking.lan.subnets ++ globals.networking.docker.subnets;
   rewrites = lib.concatLists (
     lib.mapAttrsToList (
@@ -94,22 +90,26 @@ in
 {
   options.local.adguardhome = {
     enable = lib.mkEnableOption "adguardhome";
+    ports.http = lib.mkOption { default = 3000; };
   };
   config = lib.mkMerge [
     (lib.mkIf (config.local.adguardhome.enable) {
+      local.homepage.services."Adguard Home" = {
+        category = "Monitoring & Metrics";
+        subDomain = "dns";
+        icon = "sh-adguard-home.svg";
+      };
       networking.firewall = localLib.mkFirewallRules {
         service = "adguardhome";
         sources = dnsSources;
-        tcpPorts = [ ports.dns ];
-        udpPorts = [ ports.dns ];
+        tcpPorts = [ 53 ];
+        udpPorts = [ 53 ];
       };
       services = {
         adguardhome = {
           enable = true;
-          host = "0.0.0.0";
           mutableSettings = true;
           openFirewall = false;
-          port = ports.webui;
           settings = {
             clients.persistent = map (c: defaultClientSettings // c) taggedClients;
             dns = {
@@ -120,7 +120,7 @@ in
               cache_optimistic = true;
               cache_size = 4194304;
               hostsfile_enabled = false;
-              port = ports.dns;
+              port = 53;
               ratelimit = 0;
               upstream_dns = globals.networking.nameservers.doh;
               upstream_mode = "parallel";
@@ -139,7 +139,10 @@ in
               safebrowsing_enabled = false;
             };
             inherit filters;
-            http.doh.insecure_enabled = true;
+            http = {
+              address = "0.0.0.0:${toString config.local.adguardhome.ports.http}";
+              doh.insecure_enabled = true;
+            };
             querylog = logsSettings // {
               file_enabled = true;
               size_memory = 1000;
@@ -157,13 +160,13 @@ in
       networking.firewall = localLib.mkFirewallRules {
         service = "adguardhome webui";
         sources = globals.networking.docker.subnets;
-        tcpPorts = [ ports.webui ];
+        tcpPorts = [ config.local.adguardhome.ports.http ];
       };
     })
     # Serve dns-over-https through caddy.
     (lib.mkIf (config.local.adguardhome.enable && config.services.caddy.enable) {
       services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
-        dns = "reverse_proxy 127.0.0.1:${toString ports.webui}";
+        dns = "reverse_proxy 127.0.0.1:${toString config.local.adguardhome.ports.http}";
       };
     })
   ];
