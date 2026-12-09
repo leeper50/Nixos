@@ -90,10 +90,7 @@ in
 {
   options.local.adguardhome = {
     enable = lib.mkEnableOption "adguardhome";
-    ports = {
-      dns = lib.mkOption { default = 53; };
-      http = lib.mkOption { default = 3000; };
-    };
+    ports.http = lib.mkOption { default = 3000; };
   };
   config = lib.mkMerge [
     (lib.mkIf (config.local.adguardhome.enable) {
@@ -105,8 +102,8 @@ in
       networking.firewall = localLib.mkFirewallRules {
         service = "adguardhome";
         sources = dnsSources;
-        tcpPorts = [ config.local.adguardhome.ports.dns ];
-        udpPorts = [ config.local.adguardhome.ports.dns ];
+        tcpPorts = [ 53 ];
+        udpPorts = [ 53 ];
       };
       services = {
         adguardhome = {
@@ -123,7 +120,7 @@ in
               cache_optimistic = true;
               cache_size = 4194304;
               hostsfile_enabled = false;
-              port = config.local.adguardhome.ports.dns;
+              port = 53;
               ratelimit = 0;
               upstream_dns = globals.networking.nameservers.doh;
               upstream_mode = "parallel";
