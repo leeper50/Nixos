@@ -69,6 +69,7 @@ in
     homeassistant = {
       mosquitto.enable = true;
       zigbee2mqtt.enable = true;
+      zwavejs.enable = true;
     };
     homepage.enable = true;
     jellyfin.enable = true;
