@@ -29,6 +29,11 @@ in
         vpl-gpu-rt
       ];
     };
+    local.homepage.services.Jellyfin = {
+      category = "Media Consumption";
+      subDomain = "jf";
+      icon = "sh-jellyfin.svg";
+    };
     local.restic.backups.services = {
       exclude = [
         "${config.services.jellyfin.dataDir}/data/trickplay"

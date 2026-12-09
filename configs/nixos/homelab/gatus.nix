@@ -166,6 +166,11 @@ in
         "gatus_mail_app_password.age".file = "${secrets}/gatus_mail_app_password.age";
         "network_probe_token.age".file = "${secrets}/network_probe_token.age";
       };
+      local.homepage.services.Gatus = {
+        category = "Monitoring & Metrics";
+        href = "https://status.servercheap.ts.dellhp.party";
+        icon = "sh-gatus.svg";
+      };
       services.gatus = {
         enable = true;
         settings = {

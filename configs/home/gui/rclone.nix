@@ -66,12 +66,12 @@ in
       Copyparty = {
         config = {
           type = "webdav";
-          url = "https://c.dellhplaptop.xyz";
+          url = "https://c.nas.dellhp.party";
           vendor = "owncloud";
           pacer_min_sleep = "0.01ms";
           user = "walter";
         };
-        secrets.pass = resticPasswordFile;
+        secrets.pass = osConfig.age.secrets."user_walter_clear.age".path;
       };
       Nas = {
         config = {

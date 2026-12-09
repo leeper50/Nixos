@@ -13,6 +13,7 @@
 }:
 subdomains:
 let
+  publicDomains = [ config.local.caddy.domain ] ++ config.local.caddy.extraDomains;
   withFilter =
     extraConfig: ipFilter:
     if ipFilter == null then
@@ -46,7 +47,7 @@ let
     ) subdomains;
 in
 lib.listToAttrs (
-  (mkHosts config.local.caddy.domain true)
+  lib.concatMap (domain: mkHosts domain true) publicDomains
   ++ lib.optionals config.services.tailscale.enable (mkHosts globals.domains.deviceTailnet false)
   ++ lib.optionals config.services.zerotierone.enable (mkHosts globals.domains.deviceZerotier false)
 )

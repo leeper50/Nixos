@@ -53,6 +53,11 @@ in
       };
     })
     (lib.mkIf config.local.beszel.hub.enable {
+      local.homepage.services.Beszel = {
+        category = "Monitoring & Metrics";
+        subDomain = "bs";
+        icon = "sh-beszel.svg";
+      };
       networking.firewall = localLib.mkFirewallRules {
         service = "beszel";
         sources = globals.networking.docker.subnets;
@@ -62,6 +67,11 @@ in
         enable = true;
         host = "0.0.0.0";
         port = ports.hub;
+      };
+    })
+    (lib.mkIf (config.local.beszel.hub.enable && config.services.caddy.enable) {
+      services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
+        bs = "reverse_proxy 127.0.0.1:${toString ports.hub}";
       };
     })
   ];
