@@ -38,6 +38,7 @@
     };
   };
   local = {
+    docker.enable = true;
     packages.ai.ollama.context_length = 32768;
     restic.backups.home = {
       exclude = [
