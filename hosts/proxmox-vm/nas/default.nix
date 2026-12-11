@@ -98,6 +98,7 @@ in
     rustfs.enable = true;
     seerr.enable = true;
     vaultwarden.enable = true;
+    yarr.enable = true;
 
     beszel = {
       agent.intelGpu = true;

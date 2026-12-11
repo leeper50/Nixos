@@ -22,6 +22,7 @@
     ./beszel.nix
     ./caddy.nix
     ./comin.nix
+    ./docker.nix
     ./fail2ban.nix
     ./homepage.nix
     ./mounts.nix

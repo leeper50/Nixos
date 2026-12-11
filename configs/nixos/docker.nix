@@ -144,7 +144,9 @@ in
           RemainAfterExit = true;
         };
       };
-      users.users.walter.extraGroups = [ "docker" ];
+      users.users = lib.mkIf config.local.users.walter.enable {
+        walter.extraGroups = [ "docker" ];
+      };
     })
 
     ### Komodo periphery configuration

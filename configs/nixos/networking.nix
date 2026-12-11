@@ -6,6 +6,10 @@
   ...
 }:
 let
+  coreDnsAddress = "127.0.0.55";
+  coreDnsUpstreams = map (addr: if lib.hasInfix ":" addr then "[${addr}]" else addr) (
+    globals.networking.lan.dns ++ globals.networking.nameservers.public
+  );
   ipToDomains = lib.zipAttrs (
     lib.concatLists (
       lib.mapAttrsToList (
@@ -66,7 +70,26 @@ in
         defaultGateway.address = globals.networking.lan.ipv4.gateway;
         defaultGateway6.address = globals.networking.lan.ipv6.gateway;
         hosts = ipToDomains;
-        nameservers = globals.networking.lan.dns ++ globals.networking.nameservers.public;
+        nameservers =
+          if config.services.resolved.enable then
+            [ coreDnsAddress ]
+          else
+            globals.networking.lan.dns ++ globals.networking.nameservers.public;
+      };
+    })
+    (lib.mkIf (config.local.lan.enable && config.services.resolved.enable) {
+      services.coredns = {
+        config = ''
+          .:53 {
+            bind ${coreDnsAddress}
+            forward . ${lib.concatStringsSep " " coreDnsUpstreams} {
+              policy sequential
+              health_check 5s
+            }
+            errors
+          }
+        '';
+        enable = true;
       };
     })
   ];

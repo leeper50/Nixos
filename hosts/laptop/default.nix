@@ -8,6 +8,7 @@
   ];
   home-manager.users.walter.local.packages.ai.antigravity.enable = true;
   local = {
+    docker.enable = true;
     mounts.autoMount = true;
     restic.backups.home = {
       exclude = [

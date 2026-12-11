@@ -12,6 +12,7 @@ let
   httpAddr = "0.0.0.0";
   forgejoDomain = "fj.dellhplaptop.xyz";
   ports = {
+    cache = 37405;
     http = 3002;
     ssh = 2222;
   };
@@ -165,11 +166,22 @@ in
     (lib.mkIf config.local.forgejo.runner.enable {
       age.secrets."forgejo_token_${globals.hostName}.age".file =
         "${secrets}/forgejo_token_${globals.hostName}.age";
-      virtualisation.docker.enable = true;
+      local.docker.enable = true;
+      networking.firewall = localLib.mkFirewallRules {
+        service = "forgejo-runner-cache";
+        sources = globals.networking.docker.subnets;
+        tcpPorts = [
+          ports.cache
+        ];
+      };
       services.forgejo-runner.instances.${config.networking.hostName} = {
         enable = true;
         secrets.server.connections.default.token_url = pass."forgejo_token_${globals.hostName}.age".path;
         settings = {
+          cache = {
+            enabled = true;
+            proxy_port = ports.cache;
+          };
           container = {
             docker_host = "automount";
             privileged = true;
