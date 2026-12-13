@@ -37,12 +37,6 @@ let
         "Monitoring & Metrics"
       ];
     }
-    {
-      tab = "Unsorted";
-      categories = [
-        "Unsorted"
-      ];
-    }
   ];
   homepageLayout = lib.concatMap (
     { tab, categories }:
@@ -110,7 +104,7 @@ in
           options = {
             category = lib.mkOption {
               description = "Group to put service under. e.g. (DNS)";
-              default = "Unsorted";
+              default = "Personal";
               type = lib.types.enum (lib.concatMap (t: t.categories) layoutMap);
             };
             href = lib.mkOption {
@@ -209,7 +203,9 @@ in
               cpu = true;
               disk = [
                 "/"
+                "/mnt/attic"
                 "/mnt/data"
+                "/var/lib/docker"
               ];
               memory = true;
             };
