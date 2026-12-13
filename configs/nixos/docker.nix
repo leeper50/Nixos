@@ -39,6 +39,7 @@ in
     };
   };
   config = lib.mkMerge [
+    ### Universal configuration
     (lib.mkIf config.local.docker.enable {
       assertions = [
         {
@@ -67,10 +68,6 @@ in
           message = "local.docker.komodo.coreIP is set, but neither core or periphery are enabled.";
         }
       ];
-    })
-
-    ### Universal configuration
-    (lib.mkIf config.local.docker.enable {
       # Allow containers to reach 443 from host's private ip
       networking.firewall = localLib.mkFirewallRules {
         service = "docker";
@@ -219,23 +216,6 @@ in
             services = {
               core = {
                 deploy = lib.optionalAttrs config.local.docker.swarm.enable {
-                  labels = {
-                    "homepage.group" = "Infrastructure";
-                    "homepage.href" = "https://k.dellhplaptop.xyz";
-                    "homepage.icon" = "sh-komodo.svg";
-                    "homepage.name" = "Komodo";
-                    "kuma.__docker" = "";
-                    "release_notes" = "https://github.com/moghtech/komodo/releases";
-                    "traefik.enable" = "true";
-                    "traefik.http.routers.komodo-webhooks.entryPoints" = "https";
-                    "traefik.http.routers.komodo-webhooks.middlewares" = "webhooks@file";
-                    "traefik.http.routers.komodo-webhooks.rule" =
-                      "Host(`k.dellhplaptop.xyz`) && PathPrefix(`/listener/`)";
-                    "traefik.http.routers.komodo.entryPoints" = "https";
-                    "traefik.http.routers.komodo.middlewares" = "localonly@file";
-                    "traefik.http.routers.komodo.rule" = "Host(`k.dellhplaptop.xyz`)";
-                    "traefik.http.services.komodo.loadbalancer.server.port" = "9120";
-                  };
                   mode = "replicated";
                   placement.constraints = [ "node.role == manager" ];
                   replicas = 1;
@@ -338,6 +318,11 @@ in
         };
       }
     ))
+    (lib.mkIf (config.local.docker.komodo.core.enable && config.services.caddy.enable) {
+      services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
+        k = "reverse_proxy 127.0.0.1:9120";
+      };
+    })
 
     ### Swarm configuration
     (lib.mkIf (config.local.docker.enable && config.local.docker.swarm.enable) {
