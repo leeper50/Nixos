@@ -87,6 +87,23 @@
         name = "Useful Links";
         bookmarks = [
           {
+            name = "Credit";
+            bookmarks = [
+              {
+                name = "Experian";
+                url = "https://usa.experian.com/mfe/regulatory/security-freeze";
+              }
+              {
+                name = "Equifax";
+                url = "https://my.equifax.com/membercenter/#/dashboard";
+              }
+              {
+                name = "TransUnion";
+                url = "https://service.transunion.com/dss/dashboard.page";
+              }
+            ];
+          }
+          {
             name = "Resume links";
             url = "https://fmhy.net/misc#resume-portfolio";
           }
