@@ -97,8 +97,8 @@ in
   options.local.packages.ai.antigravity.enable = lib.mkEnableOption "antigravity ide";
   config = lib.mkMerge [
     {
-
       home.packages = with pkgs; [
+        (if config.local.packages.ai.antigravity.enable then antigravity-cli else "")
         android-tools
         bash-language-server
         cargo
@@ -118,6 +118,7 @@ in
         kotlin-language-server
         lldb_22
         markdown-oxide
+        mcp-nixos
         ninja
         nixos-anywhere
         onefetch
