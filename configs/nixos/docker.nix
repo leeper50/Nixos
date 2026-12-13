@@ -270,6 +270,11 @@ in
       in
       {
         age.secrets."komodo_admin_password.age".file = "${secrets}/komodo_admin_password.age";
+        local.homepage.services.Komodo = {
+          category = "Infrastructure";
+          subDomain = "k";
+          icon = "sh-komodo.svg";
+        };
         systemd.services.komodo-core-stack = {
           description = "Deploy Komodo core stack";
           after =

@@ -27,6 +27,11 @@ in
           owner = "headscale";
         };
       };
+      local.homepage.services.Headplane = {
+        category = "Access & Security";
+        href = "https://${headscaleDomain}/admin";
+        icon = "sh-headplane.svg";
+      };
       services.headscale = {
         enable = true;
         settings = {

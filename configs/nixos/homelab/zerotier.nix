@@ -38,6 +38,12 @@ in
         };
       };
 
+      local.homepage.services.Zerotier = {
+        category = "Access & Security";
+        href = "https://${cfg.domain}";
+        icon = "sh-zerotier.svg";
+      };
+
       networking.firewall = localLib.mkFirewallRules {
         service = "zerotier";
         sources = [
