@@ -97,52 +97,54 @@ in
   options.local.packages.ai.antigravity.enable = lib.mkEnableOption "antigravity ide";
   config = lib.mkMerge [
     {
-      home.packages = with pkgs; [
-        (if config.local.packages.ai.antigravity.enable then antigravity-cli else "")
-        android-tools
-        bash-language-server
-        cargo
-        cargo-update
-        delve
-        docker-compose-language-service
-        fish-lsp
-        go
-        golangci-lint-langserver
-        gopls
-        gotools
-        jdk25
-        just
-        just-formatter
-        just-lsp
-        kotlin
-        kotlin-language-server
-        lldb_22
-        markdown-oxide
-        mcp-nixos
-        ninja
-        nixos-anywhere
-        onefetch
-        opentofu
-        python3
-        ragenix
-        restic
-        rsync
-        ruff
-        rust-analyzer
-        rustc
-        shfmt
-        svelte-language-server
-        tinymist
-        terraform-ls
-        tombi
-        typescript-language-server
-        typos-lsp
-        unrar
-        uv
-        vscode-css-languageserver
-        vscode-json-languageserver
-        yaml-language-server
-      ];
+      home.packages =
+        with pkgs;
+        [
+          android-tools
+          bash-language-server
+          cargo
+          cargo-update
+          delve
+          docker-compose-language-service
+          fish-lsp
+          go
+          golangci-lint-langserver
+          gopls
+          gotools
+          jdk25
+          just
+          just-formatter
+          just-lsp
+          kotlin
+          kotlin-language-server
+          lldb_22
+          markdown-oxide
+          mcp-nixos
+          ninja
+          nixos-anywhere
+          onefetch
+          opentofu
+          python3
+          ragenix
+          restic
+          rsync
+          ruff
+          rust-analyzer
+          rustc
+          shfmt
+          svelte-language-server
+          tinymist
+          terraform-ls
+          tombi
+          typescript-language-server
+          typos-lsp
+          unrar
+          uv
+          vscode-css-languageserver
+          vscode-json-languageserver
+          yaml-language-server
+        ]
+        ++ lib.optional config.local.packages.ai.antigravity.enable [ antigravity ];
       programs = {
         antigravity = {
           enable = config.local.packages.ai.antigravity.enable;
