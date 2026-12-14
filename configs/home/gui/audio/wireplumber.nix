@@ -28,8 +28,8 @@ let
         {
           actions = {
             update-props = {
-              "node.description" = "Speakers";
-              "node.nick" = "Speakers";
+              "node.description" = "Earbuds";
+              "node.nick" = "Earbuds";
             };
           };
           matches = [
