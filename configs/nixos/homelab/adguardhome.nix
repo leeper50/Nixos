@@ -157,25 +157,36 @@ in
       services = {
         adguardhome = {
           enable = true;
-          mutableSettings = true;
+          mutableSettings = false;
           openFirewall = false;
           settings = {
             clients.persistent = map (c: defaultClientSettings // c) taggedClients;
             dns = {
               anonymize_client_ip = true;
               bind_hosts = [ "0.0.0.0" ];
-              bootstrap_dns = globals.networking.nameservers.public;
+              bootstrap_dns = [
+                "https://1.1.1.1/dns-query"
+                "https://1.0.0.1/dns-query"
+              ];
               cache_enabled = true;
               cache_optimistic = true;
               cache_size = 4194304;
+              edns_client_subnet.enabled = false;
+              enable_dnssec = true;
+              fallback_dns = [
+                "https://wikimedia-dns.org/dns-query"
+              ];
               hostsfile_enabled = false;
+              local_ptr_upstreams = [ globals.networking.lan.ipv4.gateway ];
               port = 53;
               ratelimit = 0;
-              upstream_mode = "parallel";
               upstream_dns = map (
                 ip: "https://${if lib.hasInfix ":" ip then "[${ip}]" else ip}/dns-query"
               ) globals.networking.nameservers.quad9;
+              upstream_mode = "load_balance";
               upstream_timeout = "2s";
+              use_http3_upstreams = true;
+              use_private_ptr_resolvers = true;
             };
             filtering = {
               blocked_response_ttl = 60;
@@ -204,14 +215,6 @@ in
           };
         };
         resolved.enable = false;
-      };
-    })
-    # Serve webui over docker reverse proxy.
-    (lib.mkIf (config.local.adguardhome.enable && config.virtualisation.docker.enable) {
-      networking.firewall = localLib.mkFirewallRules {
-        service = "adguardhome webui";
-        sources = globals.networking.docker.subnets;
-        tcpPorts = [ config.local.adguardhome.ports.http ];
       };
     })
     # Serve dns-over-https through caddy.
