@@ -3,10 +3,10 @@
   globals,
   lib,
   localLib,
-  pkgs,
   ...
 }:
 let
+  dataDir = "/etc/docker/aurral";
   ports.http = 3003;
 in
 {
@@ -27,27 +27,41 @@ in
       };
       local.restic.backups.services = {
         exclude = [
-          "${config.services.aurral.dataDir}/_staging"
-          "${config.services.aurral.dataDir}/.cache"
+          "${dataDir}/_staging"
+          "${dataDir}/.cache"
         ];
-        paths = [ config.services.aurral.dataDir ];
+        paths = [ dataDir ];
         user = "root";
       };
-      services.aurral = {
-        enable = true;
-        environment = {
-          DOWNLOAD_FOLDER = "/mnt/data/Media/Downloads";
-          LIBRARY_FOLDER = "/mnt/data/Media/Music";
+      systemd.services.docker-aurral.unitConfig.RequiresMountsFor = config.local.aurral.directories;
+      virtualisation.oci-containers = {
+        backend = "docker";
+        containers.aurral = {
+          environment = {
+            DOWNLOAD_FOLDER = "/mnt/data/Media/Downloads";
+            LIBRARY_FOLDER = "/mnt/data/Media/Music";
+            PGID = "1000";
+            PORT = toString ports.http;
+            PUID = "1000";
+            TZ = globals.timeZone;
+          }
+          // lib.optionalAttrs config.services.caddy.enable {
+            TRUST_PROXY = "true";
+          };
+          extraOptions = [
+            "--network=host"
+          ];
+          # renovate: datasource=docker
+          image = "ghcr.io/lklynet/aurral:3.4@sha256:56e116d4b82d47b938ba0abdcc8af90cf66a9fe1e798d78edf46a4add847aed1";
+          volumes = [
+            "${dataDir}:/config"
+            "/etc/localtime:/etc/localtime:ro"
+          ]
+          ++ map (dir: "${dir}:${dir}") config.local.aurral.directories;
         };
-        inherit (config.local.aurral) directories;
-        plugins = with pkgs.aurralPlugins; [ metadata ];
-        port = ports.http;
       };
     })
     (lib.mkIf (config.local.aurral.enable && config.services.caddy.enable) {
-      services.aurral.environment = {
-        TRUST_PROXY = "true";
-      };
       services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
         mu = "reverse_proxy 127.0.0.1:${toString ports.http}";
       };
