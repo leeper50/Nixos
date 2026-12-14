@@ -35,7 +35,11 @@ in
           owner = "kanidm";
         };
       };
-
+      local.homepage.services.Kanidm = {
+        category = "Access & Security";
+        href = "https://login.${cfg.domain}";
+        icon = "sh-kanidm.svg";
+      };
       services.kanidm = {
         package = pkgs.kanidmWithSecretProvisioning_1_12;
         server = {
@@ -64,7 +68,7 @@ in
               headscale = {
                 basicSecretFile = pass."headscale_oidc_client_secret.age".path;
                 displayName = "Headscale";
-                originLanding = config.services.headscale.settings.server_url;
+                originLanding = "${config.services.headscale.settings.server_url}/admin";
                 originUrl = [ "${config.services.headscale.settings.server_url}/oidc/callback" ];
                 scopeMaps.admins = [
                   "openid"
@@ -78,7 +82,7 @@ in
               headplane = {
                 basicSecretFile = pass."headplane_oidc_client_secret.age".path;
                 displayName = "Headplane";
-                originLanding = config.services.headplane.settings.server.base_url;
+                originLanding = "${config.services.headplane.settings.server.base_url}/admin";
                 originUrl = [ "${config.services.headplane.settings.server.base_url}/admin/oidc/callback" ];
                 scopeMaps.admins = [
                   "openid"
