@@ -144,7 +144,7 @@ in
           vscode-json-languageserver
           yaml-language-server
         ]
-        ++ lib.optional config.local.packages.ai.antigravity.enable [ antigravity ];
+        ++ lib.optionals config.local.packages.ai.antigravity.enable [ pkgs.antigravity-cli ];
       programs = {
         antigravity = {
           enable = config.local.packages.ai.antigravity.enable;
