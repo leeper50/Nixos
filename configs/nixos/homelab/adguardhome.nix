@@ -16,19 +16,68 @@ let
     ignored_enabled = true;
     interval = "168h";
   };
-  dns-lists = import ../lib/dns-lists.nix;
+  allowlists = [
+    {
+      # Twitter
+      domains = [
+        "x.com"
+        "twitter.com"
+      ];
+    }
+    {
+      # Paramount Allowlists
+      domains = [
+        "googleads.g.doubleclick.net"
+        "pubads.g.doubleclick.net"
+      ];
+      tag = "device_tv";
+    }
+  ];
+  blocklists = [
+    {
+      # https://github.com/hagezi/dns-blocklists#pro
+      name = "HaGeZi multi pro";
+      url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt";
+    }
+    {
+      # https://github.com/DandelionSprout/adfilt/tree/master/Sensitive%20lists
+      name = "Tabloids";
+      url = "https://raw.githubusercontent.com/DandelionSprout/adfilt/refs/heads/master/Sensitive%20lists/TabloidRemover.txt";
+    }
+    {
+      # https://github.com/antifa-n/pihole
+      name = "Alt tech platforms";
+      url = "https://raw.githubusercontent.com/antifa-n/pihole/master/blocklist-alttech.txt";
+    }
+    {
+      # https://github.com/antifa-n/pihole
+      name = "Populist";
+      url = "https://raw.githubusercontent.com/antifa-n/pihole/master/blocklist-pop.txt";
+    }
+    {
+      # https://github.com/antifa-n/pihole
+      name = "Ethno nationalists";
+      url = "https://raw.githubusercontent.com/antifa-n/pihole/master/blocklist.txt";
+    }
+    {
+      # https://github.com/hagezi/dns-blocklists#gambling
+      name = "HaGeZi gambling";
+      url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.txt";
+    }
+    {
+      # https://github.com/hagezi/dns-blocklists#nsfw
+      name = "HaGeZi nsfw";
+      url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nsfw.txt";
+    }
+  ];
   filters = lib.imap1 (id: l: {
     enabled = true;
     inherit id;
-    inherit (l) name;
-    url = l.url.adguard or l.url;
-  }) dns-lists.blocklists;
+    inherit (l) name url;
+  }) blocklists;
   allowRules = lib.concatMap (
-    l:
-    map (
-      domain: "@@||${domain}^" + lib.optionalString (l.adguard.group != "") "$ctag=${l.adguard.group}"
-    ) l.domains
-  ) dns-lists.allowlists;
+    l: map (domain: "@@||${domain}^" + lib.optionalString (l ? tag) "$ctag=${l.tag}") l.domains
+  ) allowlists;
   dnsSources = globals.networking.lan.subnets ++ globals.networking.docker.subnets;
   rewrites = lib.concatLists (
     lib.mapAttrsToList (
