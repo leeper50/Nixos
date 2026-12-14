@@ -58,6 +58,7 @@
       HandleLidSwitchExternalPower = "ignore";
       HandlePowerKey = "ignore";
     };
+    resolved.settings.Resolve.DNSOverTLS = "opportunistic";
   };
   system.stateVersion = "26.05";
   users.users.walter = {
