@@ -171,8 +171,10 @@ in
               hostsfile_enabled = false;
               port = 53;
               ratelimit = 0;
-              upstream_dns = globals.networking.nameservers.doh;
               upstream_mode = "parallel";
+              upstream_dns = map (
+                ip: "https://${if lib.hasInfix ":" ip then "[${ip}]" else ip}/dns-query"
+              ) globals.networking.nameservers.quad9;
               upstream_timeout = "2s";
             };
             filtering = {

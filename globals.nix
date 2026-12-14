@@ -138,11 +138,7 @@ in
       ) swarmNodes;
     };
     nameservers = {
-      doh = [
-        "https://dns.quad9.net/dns-query"
-        "https://1.1.1.1/dns-query"
-      ];
-      public = [
+      quad9 = [
         "9.9.9.9"
         "149.112.112.112"
         "2620:fe::9"

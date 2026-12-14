@@ -32,11 +32,18 @@ in
           allowPing = true;
           enable = true;
         };
-        nameservers = lib.mkDefault globals.networking.nameservers.public;
+        nameservers = lib.mkDefault globals.networking.nameservers.quad9;
         networkmanager.enable = true;
         nftables.enable = true;
       };
-      services.resolved.enable = lib.mkDefault true;
+      services.resolved = {
+        enable = lib.mkDefault true;
+        # Set DNS to Quad9 DoT by default on non-LAN networks.
+        settings.Resolve = lib.mkIf (!config.local.lan.enable) {
+          DNS = map (ip: "${ip}#dns.quad9.net") globals.networking.nameservers.quad9;
+          DNSOverTLS = lib.mkDefault true;
+        };
+      };
     }
     (lib.mkIf (config.local.networking.tailscale.enable) {
       age.secrets."headscale_preauth_key.age".file = "${secrets}/headscale_preauth_key.age";

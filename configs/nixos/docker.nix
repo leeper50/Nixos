@@ -91,7 +91,7 @@ in
             if config.local.lan.enable then
               globals.networking.lan.dns
             else
-              globals.networking.nameservers.public;
+              globals.networking.nameservers.quad9;
           experimental = true;
           fixed-cidr-v6 = globals.networking.docker.fixedv6;
           ip6tables = true;
