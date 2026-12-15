@@ -41,13 +41,11 @@ in
           e2ts = true; # Scan newly discovered files for metadata on startup
           grid = true; # Show grid/thumbnails by default
           hist = "/var/lib/copyparty"; # Where to store volume data (db, thumbs)
-          i = if config.services.caddy.enable then "127.0.0.1" else "0.0.0.0"; # Interface to bind to
+          name = "c.${globals.domains.devicePrimary}";
           no-robots = true;
           p = ports.http; # Port to run on
-          rproxy = 1; # Which ip to associate clients with; [0]=tcp, [1]=origin
           theme = 0; # UI theme
           usernames = true;
-          xff-src = "lan"; # List of trusted reverse-proxy CIDRs
         };
         volumes = {
           "/" = {
@@ -67,8 +65,15 @@ in
       };
     })
     (lib.mkIf (config.local.copyparty.enable && config.services.caddy.enable) {
-      services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
-        c = "reverse_proxy 127.0.0.1:${toString ports.http}";
+      services = {
+        caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
+          c = "reverse_proxy 127.0.0.1:${toString ports.http}";
+        };
+        copyparty.settings = {
+          i = "127.0.0.1"; # Bind to local only
+          rproxy = 1; # Which ip to associate clients with; [0]=tcp, [1]=origin
+          xff-src = "lan"; # List of trusted reverse-proxy CIDRs
+        };
       };
     })
     (lib.mkIf (config.local.copyparty.enable && !config.services.caddy.enable) {
@@ -77,6 +82,7 @@ in
         sources = globals.networking.lan.subnets;
         tcpPorts = [ ports.http ];
       };
+      services.copyparty.settings.i = "0.0.0.0"; # Allow any clients (pending firewall)
     })
   ];
 }

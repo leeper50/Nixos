@@ -68,12 +68,6 @@ in
           message = "local.docker.komodo.coreIP is set, but neither core or periphery are enabled.";
         }
       ];
-      # Allow containers to reach 443 from host's private ip
-      networking.firewall = localLib.mkFirewallRules {
-        service = "docker";
-        sources = globals.networking.docker.subnets;
-        tcpPorts = [ 443 ];
-      };
       virtualisation.docker = {
         enable = true;
         daemon.settings = {

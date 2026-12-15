@@ -64,11 +64,6 @@ let
       name = "HaGeZi gambling";
       url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.txt";
     }
-    {
-      # https://github.com/hagezi/dns-blocklists#nsfw
-      name = "HaGeZi nsfw";
-      url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nsfw.txt";
-    }
   ];
   filters = lib.imap1 (id: l: {
     enabled = true;
