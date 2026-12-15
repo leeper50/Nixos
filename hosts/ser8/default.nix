@@ -11,6 +11,13 @@
     ./disk-config.nix
     ./hardware-configuration.nix
   ];
+  environment.systemPackages = [
+    pkgs.via
+  ];
+  hardware.keyboard.qmk = {
+    enable = true;
+    keychronSupport = true;
+  };
   home-manager.users.walter = {
     local.packages.ai.antigravity.enable = true;
     wayland.windowManager.hyprland.extraLuaFiles."monitors.lua" = {
