@@ -1,6 +1,6 @@
 #!/usr/bin/env fish
 
-# Generate a VM's host key, or install it with nixos-anywhere.
+# Generate a VM's host keys, or install it with nixos-anywhere.
 #
 #   just mkHost --key <host>
 #   just mkHost --build --root_pass <pass> [--target <ip>] <host>
@@ -20,11 +20,16 @@ cd $NH_FLAKE
 
 if set -q _flag_key
     rm -rdf /tmp/$host
-    mkdir -p /tmp/$host/etc/ssh/
+    mkdir -p /tmp/$host/etc/ssh/ /tmp/$host/etc/age/
     ssh-keygen -N '' -f /tmp/$host/etc/ssh/ssh_host_ed25519_key -t ed25519 -a 32 -C "root@$host" &>/dev/null
-    echo "Add to secrets/keys.nix, and as a read-only deploy key on the private secrets repo:"
+    or return
+    age-keygen -pq -o /tmp/$host/etc/age/host.key &>/dev/null
+    or return
+    echo "Add to secrets/keys.nix under ssh (also a read-only deploy key on the private secrets repo):"
     echo "$host = \"$(cat /tmp/$host/etc/ssh/ssh_host_ed25519_key.pub)\";"
-    return $status
+    echo "and under age:"
+    echo "$host = \"$(age-keygen -y /tmp/$host/etc/age/host.key)\";"
+    return 0
 end
 
 if test -z "$_flag_root_pass"

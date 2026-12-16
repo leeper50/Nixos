@@ -29,6 +29,7 @@
           (import ./home.nix {
             inherit
               agenix
+              globals
               lib
               pkgs
               profile

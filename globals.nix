@@ -1,7 +1,7 @@
 {
   lib,
   hostName,
-  sshKeys,
+  keys,
 }:
 let
   domains = rec {
@@ -25,6 +25,12 @@ let
     );
 in
 {
+  age = {
+    # Age key on system
+    hostIdentity = "/etc/age/host.key";
+    # Relative to the home directory.
+    userIdentity = ".config/age/key.txt";
+  };
   attic = {
     publicKey = "homelab:RZqMHktrUvp6ig42m8tNe4+WtQv9TR5NB9Vyskzkm7E=";
     url = "https://attic.nas.${domains.tailnet}/homelab";
@@ -40,8 +46,9 @@ in
   };
   fullName = "Walter Leeper";
   inherit hostName;
+  # Public keys from the secrets repo: keys.age.<name> and keys.ssh.<name>.
+  inherit keys;
   locale = "en_US.UTF-8";
-  inherit sshKeys;
   networking = rec {
     docker = rec {
       ipv4 = "172.30.0.0/16";

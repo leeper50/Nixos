@@ -18,6 +18,7 @@
     "${secrets}/default.nix"
     ../home/restic.nix
     ./acme.nix
+    ./age.nix
     ./avahi.nix
     ./beszel.nix
     ./caddy.nix

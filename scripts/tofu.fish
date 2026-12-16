@@ -8,7 +8,7 @@
 
 cd $NH_FLAKE
 
-set -q AGE_IDENTITY; or set AGE_IDENTITY ~/.ssh/id_ed25519
+set -q AGE_IDENTITY; or set AGE_IDENTITY ~/.config/age/key.txt
 
 if test -f secrets/tofu_env.age
     set -l env (age -d -i $AGE_IDENTITY secrets/tofu_env.age)

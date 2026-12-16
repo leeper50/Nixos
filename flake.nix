@@ -84,7 +84,11 @@
         hostName:
         import ./globals.nix {
           inherit lib hostName;
-          sshKeys = import "${inputs.secrets}/keys.nix";
+          keys =
+            let
+              keys = import "${inputs.secrets}/keys.nix";
+            in
+            if keys ? ssh then keys else { ssh = keys; };
         };
 
       mkSystem =
@@ -224,6 +228,7 @@
             packages =
               preCommitCheck.${system}.enabledPackages
               ++ [
+                pkgs.age
                 pkgs.attic-client
                 pkgs.fish
                 pkgs.jq

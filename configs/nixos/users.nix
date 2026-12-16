@@ -42,8 +42,8 @@ let
   enabled = lib.filterAttrs (name: _: config.local.users.${name}.enable) users;
   adminSettings = {
     openssh.authorizedKeys.keys = [
-      globals.sshKeys.email
-      globals.sshKeys.workstation
+      globals.keys.ssh.email
+      globals.keys.ssh.workstation
     ];
     shell = pkgs.fish;
   };

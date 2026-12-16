@@ -71,7 +71,7 @@ in
             };
             ragenix_edit = {
               description = "Edit a ragenix secret without a trailing newline";
-              body = "ragenix --editor ${noNewlineEditor} -e $argv";
+              body = "ragenix --editor ${noNewlineEditor} -i ~/${globals.age.userIdentity} -e $argv";
             };
             update = ''
               ${lib.optionalString (systemType == "Nixos") "sudo "}git -C $NH_FLAKE pull;

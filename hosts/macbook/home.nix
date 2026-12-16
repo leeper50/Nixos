@@ -1,5 +1,6 @@
 {
   agenix,
+  globals,
   lib,
   pkgs,
   profile,
@@ -12,6 +13,15 @@
     ../../configs/home/syncthing.nix
     "${secrets}/default.nix"
     agenix.homeManagerModules.default
+    (
+      { config, ... }:
+      {
+        age.identityPaths = [
+          "${config.home.homeDirectory}/${globals.age.userIdentity}"
+          "${config.home.homeDirectory}/.ssh/id_ed25519"
+        ];
+      }
+    )
   ];
   local = {
     browsers = {

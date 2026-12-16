@@ -12,6 +12,10 @@
     agenix.darwinModules.default
     "${secrets}/default.nix"
   ];
+  age.identityPaths = [
+    globals.age.hostIdentity
+    "/etc/ssh/ssh_host_ed25519_key"
+  ];
   age.secrets =
     lib.genAttrs
       [

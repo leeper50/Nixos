@@ -25,6 +25,6 @@ test *hosts:
 tofu +args:
     ./scripts/tofu.fish "$@"
 
-# Generate a VM host key (--key) or install a VM with nixos-anywhere (--build)
+# Generate a VM's host keys (--key) or install a VM with nixos-anywhere (--build)
 mkHost +args:
-    ./scripts/mkHost.fish "$@"
+    ./scripts/vm-builder.fish "$@"
