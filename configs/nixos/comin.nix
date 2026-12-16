@@ -13,7 +13,11 @@ let
   hasBtrfsRoot = (config.fileSystems."/".fsType or null) == "btrfs";
   hasBtrfsHome = (config.fileSystems."/home".fsType or null) == "btrfs";
   tokenPath = config.age.secrets."gotify_comin_token.age".path;
-  url = "https://g.dellhplaptop.xyz";
+  url =
+    if (!config.local.lan.enable && config.services.tailscale.enable) then
+      "https://g.nas.ts.dellhp.party"
+    else
+      "https://g.dellhplaptop.xyz";
 
   # Usage: notify <title> <priority> <message>
   # Gotify notifier script; the token is the "comin" app's token.
