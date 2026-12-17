@@ -19,7 +19,10 @@
     keychronSupport = true;
   };
   home-manager.users.walter = {
-    local.packages.ai.antigravity.enable = true;
+    local.packages.ai = {
+      antigravity.enable = true;
+      claude.enable = true;
+    };
     wayland.windowManager.hyprland.extraLuaFiles."monitors.lua" = {
       autoLoad = true;
       content = ''

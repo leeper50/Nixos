@@ -6,7 +6,10 @@
     ./gpu.nix
     ./hardware-configuration.nix
   ];
-  home-manager.users.walter.local.packages.ai.antigravity.enable = true;
+  home-manager.users.walter.local.packages.ai = {
+    antigravity.enable = true;
+    claude.enable = true;
+  };
   local = {
     docker.enable = true;
     mounts.autoMount = true;

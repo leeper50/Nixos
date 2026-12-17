@@ -13,26 +13,29 @@ let
       { darwin.expr = "${nixdFlake}.darwinConfigurations.${globals.hostName}.options"; }
     else
       { nixos.expr = "${nixdFlake}.nixosConfigurations.${globals.hostName}.options"; };
-  vscodeExtensions = with pkgs.vscode-extensions; [
-    arrterian.nix-env-selector
-    bradlc.vscode-tailwindcss
-    charliermarsh.ruff
-    dbaeumer.vscode-eslint
-    esbenp.prettier-vscode
-    golang.go
-    jnoortheen.nix-ide
-    mkhl.direnv
-    mkhl.shfmt
-    ndonfris.fish-lsp
-    pkgs.open-vsx.jeanp413.open-remote-ssh
-    prisma.prisma
-    rust-lang.rust-analyzer
-    svelte.svelte-vscode
-    tailscale.vscode-tailscale
-    tamasfe.even-better-toml
-    vadimcn.vscode-lldb
-    vscode-icons-team.vscode-icons
-  ];
+  vscodeExtensions =
+    with pkgs.vscode-extensions;
+    [
+      arrterian.nix-env-selector
+      bradlc.vscode-tailwindcss
+      charliermarsh.ruff
+      dbaeumer.vscode-eslint
+      esbenp.prettier-vscode
+      golang.go
+      jnoortheen.nix-ide
+      mkhl.direnv
+      mkhl.shfmt
+      ndonfris.fish-lsp
+      pkgs.open-vsx.jeanp413.open-remote-ssh
+      prisma.prisma
+      rust-lang.rust-analyzer
+      svelte.svelte-vscode
+      tailscale.vscode-tailscale
+      tamasfe.even-better-toml
+      vadimcn.vscode-lldb
+      vscode-icons-team.vscode-icons
+    ]
+    ++ lib.optionals config.local.packages.ai.claude.enable [ anthropic.claude-code ];
   vscodeUserSettings = {
     "[css]" = {
       "editor.defaultFormatter" = "vscode.css-language-features";
@@ -94,7 +97,10 @@ let
   };
 in
 {
-  options.local.packages.ai.antigravity.enable = lib.mkEnableOption "antigravity ide";
+  options.local.packages.ai = {
+    antigravity.enable = lib.mkEnableOption "antigravity ide";
+    claude.enable = lib.mkEnableOption "claude";
+  };
   config = lib.mkMerge [
     {
       home.packages =
@@ -144,7 +150,8 @@ in
           vscode-json-languageserver
           yaml-language-server
         ]
-        ++ lib.optionals config.local.packages.ai.antigravity.enable [ pkgs.antigravity-cli ];
+        ++ lib.optionals config.local.packages.ai.antigravity.enable [ pkgs.antigravity-cli ]
+        ++ lib.optionals config.local.packages.ai.claude.enable [ pkgs.claude-code ];
       programs = {
         antigravity = {
           enable = config.local.packages.ai.antigravity.enable;
