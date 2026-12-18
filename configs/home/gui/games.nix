@@ -40,6 +40,7 @@ in
   };
   config = lib.mkMerge [
     (lib.optionalAttrs isNixos {
+      environment.systemPackages = [ pkgs.ns-usbloader ];
       programs.steam = {
         enable = true;
         extest.enable = true;
@@ -54,6 +55,12 @@ in
         protontricks.enable = true;
         remotePlay.openFirewall = true;
       };
+      # Udev rule for pushing payloads to switch in RCM
+      services.udev.packages = [
+        (pkgs.writeTextDir "lib/udev/rules.d/70-switch.rules" ''
+          SUBSYSTEMS=="usb", ATTRS{manufacturer}=="NVIDIA Corp.", ATTRS{product}=="APX", TAG+="uaccess"
+        '')
+      ];
     })
     (forWalter {
       home.packages = [
