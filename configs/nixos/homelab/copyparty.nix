@@ -53,6 +53,11 @@ in
             flags.hardlinkonly = true;
             path = "/srv/copyparty";
           };
+          "/bulk" = {
+            access.rwmda = "walter";
+            flags.hardlinkonly = true;
+            path = "/mnt/data/copyparty";
+          };
           "/public" = {
             access = {
               r = "*";
@@ -61,8 +66,8 @@ in
             path = "/srv/copyparty/public";
           };
         };
-
       };
+      systemd.services.copyparty.unitConfig.RequiresMountsFor = [ "/mnt/data" ];
     })
     (lib.mkIf (config.local.copyparty.enable && config.services.caddy.enable) {
       services = {
