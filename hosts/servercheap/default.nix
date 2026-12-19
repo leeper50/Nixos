@@ -6,6 +6,7 @@
     ../../configs/nixos/homelab/headscale.nix
     ../../configs/nixos/homelab/kanidm.nix
     ../../configs/nixos/homelab/murmur.nix
+    ../../configs/nixos/homelab/netbird.nix
     ../../configs/nixos/homelab/proxies.nix
     ../../configs/nixos/homelab/zerotier.nix
     ./hardware-configuration.nix
@@ -23,9 +24,10 @@
       name = "Freedom General";
       tls.enable = true;
     };
+    netbird.enable = true;
     proxies = {
       i2p = {
-        enable = true;
+        enable = false;
         enableIPv6 = true;
         port = 59230;
       };

@@ -20,10 +20,16 @@ in
 {
   options.local.networking = {
     tailscale.enable = lib.mkOption {
+      description = "Tailscale client";
       default = true;
       type = lib.types.bool;
     };
-    zerotier.enable = lib.mkEnableOption "Zerotier Client";
+    netbird.enable = lib.mkOption {
+      description = "Netbird client";
+      default = true;
+      type = lib.types.bool;
+    };
+    zerotier.enable = lib.mkEnableOption "Zerotier client";
   };
   config = lib.mkMerge [
     {
@@ -53,11 +59,32 @@ in
       services.tailscale = {
         authKeyFile = config.age.secrets."headscale_preauth_key.age".path;
         enable = true;
+        # tailscaled drops anything from 100.64.0.0/10 that doesn't arrive on
+        # tailscale0, which includes NetBird traffic and each host's queries
+        # to its own NetBird DNS. tailscale0 is already trusted above.
         extraSetFlags = [ "--netfilter-mode=off" ];
         extraUpFlags = [
           "--accept-dns=false"
           "--login-server=https://hd.${globals.domains.primary}"
         ];
+      };
+      systemd.services.tailscaled-set.wantedBy = [ "multi-user.target" ];
+    })
+    (lib.mkIf (config.local.networking.netbird.enable) {
+      age.secrets."netbird_setup_key.age".file = "${secrets}/netbird_setup_key.age";
+      networking.firewall.trustedInterfaces = [
+        "wt0"
+      ];
+      services.netbird = {
+        enable = true;
+        clients.default = {
+          config.DNSLabels = [ "*.${globals.hostName}" ];
+          environment.NB_MANAGEMENT_URL = "https://netbird.${globals.domains.primary}";
+          login = {
+            enable = true;
+            setupKeyFile = config.age.secrets."netbird_setup_key.age".path;
+          };
+        };
       };
     })
     (lib.mkIf (config.local.networking.zerotier.enable) {

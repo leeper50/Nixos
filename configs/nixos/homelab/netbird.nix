@@ -11,6 +11,8 @@ let
   pass = config.age.secrets;
   netbirdDomain = "netbird.${config.local.caddy.domain}";
   kanidmUrl = "https://login.${config.local.kanidm.domain}";
+  callbackPath = "/nb-auth";
+  silentCallbackPath = "/nb-silent-auth";
   relayPort = 33080;
   stunPort = 3478;
   relayAddress = "rels://${netbirdDomain}:443";
@@ -28,8 +30,6 @@ in
           message = "local.netbird needs local.kanidm as its OIDC provider.";
         }
       ];
-      # Both are read as root: management runs as root and the relay loads
-      # its secret through LoadCredential.
       age.secrets = {
         "netbird_data_store_encryption_key.age".file = "${secrets}/netbird_data_store_encryption_key.age";
         "netbird_relay_auth_secret.age".file = "${secrets}/netbird_relay_auth_secret.age";
@@ -39,7 +39,6 @@ in
         href = "https://${netbirdDomain}";
         icon = "sh-netbird.svg";
       };
-      # The relay's built-in STUN server replaces coturn.
       networking.firewall = localLib.mkFirewallRules {
         service = "netbird-stun";
         sources = [
@@ -64,15 +63,14 @@ in
         domain = netbirdDomain;
         dashboard.settings = {
           AUTH_AUTHORITY = "${kanidmUrl}/oauth2/openid/netbird";
-          AUTH_REDIRECT_URI = "/peers";
-          AUTH_SILENT_REDIRECT_URI = "/add-peers";
+          AUTH_REDIRECT_URI = callbackPath;
+          AUTH_SILENT_REDIRECT_URI = silentCallbackPath;
           AUTH_SUPPORTED_SCOPES = "openid profile email groups";
         };
         management = {
           dnsDomain = globals.domains.netbird;
           oidcConfigEndpoint = "${kanidmUrl}/oauth2/openid/netbird/.well-known/openid-configuration";
           singleAccountModeDomain = globals.domains.netbird;
-          # Defaults to coturn's domain, which is not used here.
           turnDomain = netbirdDomain;
           turnPort = stunPort;
           settings = {
@@ -93,10 +91,16 @@ in
               CredentialsTTL = "24h";
               Secret = relaySecret;
             };
-            ReverseProxy.TrustedHTTPProxies = [
-              "127.0.0.1/32"
-              "::1/128"
-            ];
+            ReverseProxy = {
+              TrustedHTTPProxies = [
+                "127.0.0.1/32"
+                "::1/128"
+              ];
+              TrustedPeers = [
+                "127.0.0.1/32"
+                "::1/128"
+              ];
+            };
             TURNConfig = {
               Secret = relaySecret;
               Turns = [ ];
@@ -139,7 +143,9 @@ in
             }
             handle {
               root * ${config.services.netbird.server.dashboard.finalDrv}
-              try_files {path} {path}.html {path}/ /index.html
+              @callback path ${callbackPath} ${silentCallbackPath}
+              rewrite @callback /index.html
+              try_files {path} {path}.html {path}/
               file_server
             }
           '';
