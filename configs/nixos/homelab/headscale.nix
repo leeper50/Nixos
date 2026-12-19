@@ -41,6 +41,10 @@ in
             override_local_dns = false;
           };
           policy.mode = "database";
+          prefixes = {
+            v4 = globals.networking.tailscale.ipv4;
+            v6 = globals.networking.tailscale.ipv6;
+          };
           server_url = "https://${headscaleDomain}";
         };
       };
