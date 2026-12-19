@@ -40,6 +40,7 @@ in
             magic_dns = false;
             override_local_dns = false;
           };
+          policy.mode = "database";
           server_url = "https://${headscaleDomain}";
         };
       };
