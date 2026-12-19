@@ -13,6 +13,7 @@ let
   certDir = "/var/lib/kanidm/certs";
   headscaleEnabled = config.services.headscale.enable;
   headplaneEnabled = config.services.headplane.enable;
+  netbirdEnabled = config.local.netbird.enable or false;
   zerotierEnabled = config.local.zerotier.enable or false;
 in
 {
@@ -88,6 +89,27 @@ in
                   "openid"
                   "email"
                   "profile"
+                ];
+              };
+            }
+            // lib.optionalAttrs netbirdEnabled {
+              # Public client: the dashboard and the CLI cannot keep a secret.
+              netbird = {
+                displayName = "NetBird";
+                enableLocalhostRedirects = true;
+                originLanding = "https://${config.services.netbird.server.domain}";
+                originUrl = [
+                  "https://${config.services.netbird.server.domain}/add-peers"
+                  "https://${config.services.netbird.server.domain}/peers"
+                  "http://localhost:53000/"
+                ];
+                preferShortUsername = true;
+                public = true;
+                scopeMaps.admins = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
                 ];
               };
             }
