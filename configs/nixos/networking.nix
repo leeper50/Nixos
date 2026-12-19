@@ -53,6 +53,7 @@ in
       services.tailscale = {
         authKeyFile = config.age.secrets."headscale_preauth_key.age".path;
         enable = true;
+        extraSetFlags = [ "--netfilter-mode=off" ];
         extraUpFlags = [
           "--accept-dns=false"
           "--login-server=https://hd.${globals.domains.primary}"

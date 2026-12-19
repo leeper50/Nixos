@@ -7,6 +7,7 @@ let
   domains = rec {
     devicePrimary = "${hostName}.${primary}";
     deviceTailnet = "${hostName}.${tailnet}";
+    deviceNetbird = "${hostName}.${netbird}";
     deviceZerotier = "${hostName}.${zerotier}";
     netbird = "nb.${primary}";
     primary = "dellhp.party";
@@ -192,7 +193,7 @@ in
           ipv6 = "fd7a:115c:a1e0::6";
         };
       };
-      ipv4 = "100.64.0.0/10";
+      ipv4 = "100.64.0.0/11";
       ipv6 = "fd7a:115c:a1e0::/48";
       subnet = [
         ipv4
