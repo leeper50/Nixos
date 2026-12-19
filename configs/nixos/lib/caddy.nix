@@ -48,6 +48,7 @@ let
 in
 lib.listToAttrs (
   lib.concatMap (domain: mkHosts domain true) publicDomains
+  ++ lib.optionals config.services.netbird.enable (mkHosts globals.domains.deviceNetbird false)
   ++ lib.optionals config.services.tailscale.enable (mkHosts globals.domains.deviceTailnet false)
   ++ lib.optionals config.services.zerotierone.enable (mkHosts globals.domains.deviceZerotier false)
 )

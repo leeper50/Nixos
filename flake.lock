@@ -674,11 +674,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797389450,
-        "narHash": "sha256-lzUvM51ghqJ7Ol2sPsngDgaDadu1A0pYpmrjlFCq1o4=",
+        "lastModified": 1797717511,
+        "narHash": "sha256-dnOoD/c6Y8zl6TOAPuGz9wEIBqnieckTq/42GZYfMBg=",
         "ref": "refs/heads/main",
-        "rev": "46cc65fa9e68679dc47980c1e7e527c04708d334",
-        "revCount": 50,
+        "rev": "cd120b231543d8039aae4e9d408eb989a8d0121a",
+        "revCount": 56,
         "type": "git",
         "url": "ssh://git@fj.dellhplaptop.xyz:2222/wleeper13/nix-private.git"
       },

@@ -68,6 +68,10 @@
         }
       ) config.local.acme.certs;
     })
+    (lib.mkIf (config.local.acme.enable && config.services.netbird.enable) {
+      # Add netbird machine cert to attrSet.
+      local.acme.certs."${globals.domains.deviceNetbird}" = { };
+    })
     (lib.mkIf (config.local.acme.enable && config.services.tailscale.enable) {
       # Add tailscale machine cert to attrSet.
       local.acme.certs."${globals.domains.deviceTailnet}" = { };

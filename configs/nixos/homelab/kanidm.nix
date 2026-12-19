@@ -99,8 +99,8 @@ in
                 enableLocalhostRedirects = true;
                 originLanding = "https://${config.services.netbird.server.domain}";
                 originUrl = [
-                  "https://${config.services.netbird.server.domain}/add-peers"
-                  "https://${config.services.netbird.server.domain}/peers"
+                  "https://${config.services.netbird.server.domain}/nb-auth"
+                  "https://${config.services.netbird.server.domain}/nb-silent-auth"
                   "http://localhost:53000/"
                 ];
                 preferShortUsername = true;
