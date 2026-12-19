@@ -8,6 +8,7 @@ let
     devicePrimary = "${hostName}.${primary}";
     deviceTailnet = "${hostName}.${tailnet}";
     deviceZerotier = "${hostName}.${zerotier}";
+    netbird = "nb.${primary}";
     primary = "dellhp.party";
     tailnet = "ts.${primary}";
     zerotier = "zt.${primary}";
@@ -143,6 +144,14 @@ in
           hosts.${node}.ipv6
         ]
       ) swarmNodes;
+    };
+    netbird = rec {
+      ipv4 = "100.96.0.0/11";
+      ipv6 = "fd00:4e42::/32";
+      subnet = [
+        ipv4
+        ipv6
+      ];
     };
     nameservers = {
       quad9 = [
