@@ -177,6 +177,17 @@ in
                 ) cfg.traefikProxy.domains
               )
             ))
+            (lib.mkIf config.services.netbird.enable {
+              "*.${globals.domains.deviceNetbird}" = {
+                extraConfig = "abort";
+                serverAliases = [ globals.domains.deviceNetbird ];
+                useACMEHost = globals.domains.deviceNetbird;
+              };
+              "w.${globals.domains.deviceNetbird}" = {
+                extraConfig = "reverse_proxy localhost:${toString config.services.whoami.port}";
+                useACMEHost = globals.domains.deviceNetbird;
+              };
+            })
             (lib.mkIf config.services.tailscale.enable {
               "*.${globals.domains.deviceTailnet}" = {
                 extraConfig = "abort";

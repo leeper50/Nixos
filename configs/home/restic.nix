@@ -45,8 +45,8 @@ let
         "${name}-nas" = common // {
           environmentFile = rustfsEnvironmentFile;
           repository =
-            if config.services.tailscale.enable then
-              "s3:https://s3.nas.${globals.domains.tailnet}/dhp-backups/${location}"
+            if config.services.netbird.enable then
+              "s3:https://s3.nas.${globals.domains.netbird}/dhp-backups/${location}"
             else
               "s3:https://s3.nas.${globals.domains.primary}/dhp-backups/${location}";
         };
@@ -104,8 +104,8 @@ in
     {
       assertions = [
         {
-          assertion = nasBackups == [ ] || config.local.lan.enable || config.services.tailscale.enable;
-          message = "local.restic.backups [${lib.concatStringsSep ", " nasBackups}] use the nas target, must be local or use tailscale.";
+          assertion = nasBackups == [ ] || config.local.lan.enable || config.services.netbird.enable;
+          message = "local.restic.backups [${lib.concatStringsSep ", " nasBackups}] use the nas target, must be local or use netbird.";
         }
       ];
       age.secrets =
