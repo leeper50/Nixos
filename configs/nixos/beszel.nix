@@ -16,7 +16,7 @@ in
     agent = {
       enable = lib.mkEnableOption "beszel agent";
       hubHost = lib.mkOption {
-        default = "nas.${globals.domains.tailnet}";
+        default = "nas.${globals.domains.netbird}";
         type = lib.types.str;
       };
       intelGpu = lib.mkEnableOption "Intel GPU stats via nvtop";

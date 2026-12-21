@@ -66,7 +66,7 @@ in
       Copyparty = {
         config = {
           type = "webdav";
-          url = "https://c.nas.dellhp.party";
+          url = "https://c.nas.${globals.domains.primary}";
           vendor = "owncloud";
           pacer_min_sleep = "0.01ms";
           user = "walter";

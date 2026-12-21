@@ -8,7 +8,7 @@
 }:
 let
   cfg = config.local.mounts;
-  nas = "nas.${if cfg.tailnet then globals.domains.tailnet else globals.domains.primary}";
+  nas = "nas.${if cfg.netbird then globals.domains.netbird else globals.domains.primary}";
   credentialsDir = "/run/smb-credentials";
   passwordSecret = user: "user_${user}_clear.age";
   common_options = [
@@ -17,9 +17,9 @@ let
     "nofail"
     "rw"
   ]
-  ++ lib.optionals cfg.tailnet [
-    "x-systemd.after=tailscaled-autoconnect.service"
-    "x-systemd.after=tailscaled.service"
+  ++ lib.optionals cfg.netbird [
+    "x-systemd.after=netbird-login.service"
+    "x-systemd.after=netbird.service"
   ]
   ++ (
     if cfg.autoMount then
@@ -60,7 +60,7 @@ let
         "vers=3.1.1"
         "x-systemd.requires=smb-credentials-${share.user}.service"
       ]
-      ++ lib.optional (!cfg.tailnet) "seal";
+      ++ lib.optional (!cfg.netbird) "seal";
     sftp =
       share:
       common_options
@@ -128,15 +128,15 @@ in
         description = "Nas user the ${name} share logs in as when mounted over samba or sftp.";
       };
     }) shares;
-    tailnet = lib.mkEnableOption "mounting the nas over the tailnet, so the shares work off the lan";
+    netbird = lib.mkEnableOption "mounting the nas over netbird, so the shares work off the lan";
   };
-  config = lib.mkIf (config.local.lan.enable || cfg.tailnet) (
+  config = lib.mkIf (config.local.lan.enable || cfg.netbird) (
     lib.mkMerge [
       {
         assertions = [
           {
-            assertion = cfg.tailnet -> config.services.tailscale.enable;
-            message = "local.mounts.tailnet needs tailscale (local.networking.tailscale.enable).";
+            assertion = cfg.netbird -> config.services.netbird.enable;
+            message = "local.mounts.netbird needs netbird (local.networking.netbird.enable).";
           }
         ];
       }

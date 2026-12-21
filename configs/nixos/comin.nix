@@ -14,8 +14,8 @@ let
   hasBtrfsHome = (config.fileSystems."/home".fsType or null) == "btrfs";
   tokenPath = config.age.secrets."gotify_comin_token.age".path;
   url =
-    if (!config.local.lan.enable && config.services.tailscale.enable) then
-      "https://g.nas.ts.dellhp.party"
+    if (!config.local.lan.enable && config.services.netbird.enable) then
+      "https://g.nas.${globals.domains.netbird}"
     else
       "https://g.dellhplaptop.xyz";
 
@@ -127,7 +127,7 @@ in
           remotes = [
             {
               name = "origin";
-              url = "https://${globals.forgejo.tailnetDomain}/wleeper13/Nixos.git";
+              url = "https://${globals.forgejo.netbirdDomain}/wleeper13/Nixos.git";
               branches.main.name = "main";
             }
           ];
@@ -138,7 +138,7 @@ in
         programs.ssh = {
           extraConfig = ''
             Match host ${globals.forgejo.domain} localuser root
-              HostName ${globals.forgejo.tailnetDomain}
+              HostName ${globals.forgejo.netbirdDomain}
               IdentityFile /etc/ssh/ssh_host_ed25519_key
               IdentitiesOnly yes
               ConnectTimeout 5
@@ -146,7 +146,7 @@ in
           knownHosts.forgejo = {
             hostNames = map (domain: "[${domain}]:${toString globals.forgejo.sshPort}") [
               globals.forgejo.domain
-              globals.forgejo.tailnetDomain
+              globals.forgejo.netbirdDomain
             ];
             publicKey = globals.forgejo.sshHostKey;
           };

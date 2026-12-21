@@ -1,9 +1,7 @@
 {
   lib,
   config,
-  globals,
   options,
-  pkgs,
   ...
 }:
 {
@@ -25,7 +23,7 @@
         default = 25565;
       };
     };
-    microsocks.enable = lib.mkEnableOption "microsocks SOCKS5 proxy on the host's tailnet address";
+    microsocks.enable = lib.mkEnableOption "microsocks SOCKS5 proxy";
     tor = {
       email = lib.mkOption {
         type = lib.types.str;
@@ -106,19 +104,7 @@
     (lib.mkIf config.local.proxies.microsocks.enable {
       services.microsocks = {
         enable = true;
-        ip = globals.networking.tailscale.hosts.${config.networking.hostName}.ipv4;
-      };
-      systemd.services.microsocks = {
-        after = [ "tailscaled.service" ];
-        wants = [ "tailscaled.service" ];
-        preStart = ''
-          for _ in $(seq 60); do
-            ${pkgs.iproute2}/bin/ip -o addr show | grep -qF " ${config.services.microsocks.ip}/" && exit 0
-            sleep 1
-          done
-          echo "${config.services.microsocks.ip} not assigned after 60s" >&2
-          exit 1
-        '';
+        ip = "0.0.0.0"; # Block access with firewall & acls
       };
     })
     (lib.mkIf config.local.proxies.tor.enable {

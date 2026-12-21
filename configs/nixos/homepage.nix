@@ -147,6 +147,7 @@ in
       services.homepage-dashboard = {
         allowedHosts = lib.concatMapStringsSep "," (d: "home.${d}") [
           "dellhplaptop.xyz"
+          globals.domains.deviceNetbird
           globals.domains.devicePrimary
           globals.domains.deviceTailnet
           globals.domains.deviceZerotier

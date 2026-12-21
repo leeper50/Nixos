@@ -1,8 +1,7 @@
 # Off-site outage alerting for the LAN, in two halves:
 # - local.gatus.enable (servercheap): Gatus, which emails through mailbox.org
 #   when a reported check fails or a reporter stops reporting. The push API is
-#   public (each push carries a bearer token); the status page is only on the
-#   tailnet.
+#   public (each push carries a bearer token); the status page is only on netbird.
 # - local.gatus.reporter.enable (a LAN host): checks the internet connection,
 #   the DNS VIP and the gotify path every minute and pushes each result to
 #   Gatus. Pushes go to servercheap's IP, so they don't depend on LAN DNS. If
@@ -23,7 +22,7 @@ let
   hostName = config.networking.hostName;
   port = 8090;
   publicDomain = "status.${globals.domains.primary}";
-  tailnetDomain = "status.${globals.domains.deviceTailnet}";
+  netbirdDomain = "status.${globals.domains.deviceNetbird}";
   dnsTest = "dnstest.dellhplaptop.xyz";
   gotify = {
     host = "g.nas.${globals.domains.primary}";
@@ -168,7 +167,7 @@ in
       };
       local.homepage.services.Gatus = {
         category = "Monitoring & Metrics";
-        href = "https://status.servercheap.ts.dellhp.party";
+        href = "https://status.servercheap.${globals.domains.netbird}";
         icon = "sh-gatus.svg";
       };
       services.gatus = {
@@ -239,9 +238,9 @@ in
           '';
           useACMEHost = config.local.caddy.domain;
         };
-        ${tailnetDomain} = {
+        ${netbirdDomain} = {
           extraConfig = "reverse_proxy 127.0.0.1:${toString port}";
-          useACMEHost = globals.domains.deviceTailnet;
+          useACMEHost = globals.domains.deviceNetbird;
         };
       };
     })
