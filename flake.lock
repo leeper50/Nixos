@@ -677,8 +677,8 @@
         "lastModified": 1797717511,
         "narHash": "sha256-dnOoD/c6Y8zl6TOAPuGz9wEIBqnieckTq/42GZYfMBg=",
         "ref": "refs/heads/main",
-        "rev": "cd120b231543d8039aae4e9d408eb989a8d0121a",
-        "revCount": 56,
+        "rev": "8aec5eb7785bc43abbe9ab5325478cc1993967e2",
+        "revCount": 60,
         "type": "git",
         "url": "ssh://git@fj.dellhplaptop.xyz:2222/wleeper13/nix-private.git"
       },
