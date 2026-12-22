@@ -76,6 +76,17 @@ in
     jellyfin.enable = true;
     kavita.enable = true;
     mealie.enable = true;
+    openclaw = {
+      contextWindow = 262144;
+      enable = true;
+      model = "hf.co/unsloth/gemma-4-26B-A4B-it-GGUF:UD-IQ4_XS";
+      repos.Nixos = "https://${globals.forgejo.domain}/wleeper13/Nixos.git";
+      matrix = {
+        allowFrom = [ "@bojenkins:${globals.domains.primary}" ];
+        userId = "@openclaw:${globals.domains.primary}";
+      };
+      webSearchProvider = "duckduckgo";
+    };
     packages.ai.ollama = {
       # Small model for Home Assistant and quick tasks, on the CPU.
       context_length = 8192;

@@ -119,6 +119,7 @@ in
         workstation = {
           ipv4 = "10.0.0.31";
           ipv6 = "${ipv6.prefix}::31";
+          mac = "9c:6b:00:d4:b3:59";
         };
       };
       ipv4 = rec {

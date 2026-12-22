@@ -44,6 +44,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+    # Not following nixpkgs: its node/pnpm builds are tested against its own pin.
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw";
+      inputs.home-manager.follows = "home-manager-unstable";
+    };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nur = {
@@ -121,6 +126,7 @@
               comin
               copyparty
               disko
+              nix-openclaw
               secrets
               self
               ;
