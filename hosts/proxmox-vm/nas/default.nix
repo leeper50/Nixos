@@ -76,6 +76,13 @@ in
     jellyfin.enable = true;
     kavita.enable = true;
     mealie.enable = true;
+    packages.ai.ollama = {
+      # Small model for Home Assistant and quick tasks, on the CPU.
+      context_length = 8192;
+      enable = true;
+      host = "127.0.0.1";
+      inhibitSleep = false;
+    };
     paperless.enable = true;
     postgresql = {
       databases = [
@@ -151,6 +158,16 @@ in
     enable = true;
     interval = "weekly";
     fileSystems = [ "/mnt/data" ];
+  };
+  services.ollama = {
+    environmentVariables = {
+      # Home assistant and openclaw each get a slot.
+      OLLAMA_NUM_PARALLEL = "2";
+      OLLAMA_KEEP_ALIVE = "-1";
+      OLLAMA_MAX_LOADED_MODELS = "1";
+    };
+    loadModels = [ "qwen3:4b-instruct-2507-q4_K_M" ];
+    package = pkgs.ollama;
   };
   systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/mnt/media" ];
   system.stateVersion = "25.11";
