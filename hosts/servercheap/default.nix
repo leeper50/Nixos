@@ -2,6 +2,7 @@
 {
   imports = [
     ../../configs/nixos
+    ../../configs/nixos/homelab/fluxer.nix
     ../../configs/nixos/homelab/gatus.nix
     ../../configs/nixos/homelab/headscale.nix
     ../../configs/nixos/homelab/kanidm.nix
@@ -16,6 +17,10 @@
     caddy = {
       domain = globals.domains.primary;
       enable = true;
+    };
+    fluxer = {
+      enable = true;
+      nodeIP = globals.networking.lan.hosts.servercheap.ipv4;
     };
     gatus.enable = true;
     headscale.enable = true;
@@ -65,4 +70,5 @@
     };
   };
   system.stateVersion = "25.11";
+  virtualisation.podman.autoPrune.enable = true;
 }
