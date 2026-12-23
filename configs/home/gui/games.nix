@@ -64,6 +64,8 @@ in
     })
     (forWalter {
       home.packages = [
+        pkgs.cinny-desktop
+        pkgs.element-desktop
         pkgs.moonlight-qt
         pkgs.mumble
       ]

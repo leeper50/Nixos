@@ -34,7 +34,10 @@
       };
       microsocks.enable = true;
     };
-    tuwunel.enable = true;
+    tuwunel = {
+      calls.enable = true;
+      enable = true;
+    };
     zerotier.enable = true;
   };
   networking = {
