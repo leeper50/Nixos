@@ -11,7 +11,6 @@ in
     waypaper
     wl-clipboard
     wtype
-    xdg-desktop-portal-hyprland
   ];
   stylix.targets.hyprland.enable = true;
   wayland.windowManager.hyprland = {
@@ -90,6 +89,7 @@ in
       content = "";
     };
     package = null;
+    portalPackage = null;
     settings = {
       animation = [
         {
@@ -162,7 +162,7 @@ in
     systemd.extraCommands = [
       "(uwsm check is-active compositor-only || (systemctl --user stop hyprland-session.target && systemctl --user start hyprland-session.target))"
     ];
+    xdph.settings.screencopy.allow_token_by_default = true;
     xwayland.enable = true;
   };
-  xdg.portal.config.common.default = "*";
 }
