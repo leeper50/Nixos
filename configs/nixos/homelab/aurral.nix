@@ -52,7 +52,7 @@ in
             "--network=host"
           ];
           # renovate: datasource=docker
-          image = "ghcr.io/lklynet/aurral:3.4@sha256:1e516567425226bbb61adb770c8746170c576b1e401f6cb7c2f973f200868399";
+          image = "ghcr.io/lklynet/aurral:3.5@sha256:3d00eb6d6d83842a39e511586b8bc292b46baabc1d55b2f998625e23354851ef";
           volumes = [
             "${dataDir}:/config"
             "/etc/localtime:/etc/localtime:ro"
