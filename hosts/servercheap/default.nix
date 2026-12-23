@@ -8,6 +8,7 @@
     ../../configs/nixos/homelab/murmur.nix
     ../../configs/nixos/homelab/netbird.nix
     ../../configs/nixos/homelab/proxies.nix
+    ../../configs/nixos/homelab/tuwunel.nix
     ../../configs/nixos/homelab/zerotier.nix
     ./hardware-configuration.nix
   ];
@@ -32,6 +33,10 @@
         port = 59230;
       };
       microsocks.enable = true;
+    };
+    tuwunel = {
+      calls.enable = true;
+      enable = true;
     };
     zerotier.enable = true;
   };
