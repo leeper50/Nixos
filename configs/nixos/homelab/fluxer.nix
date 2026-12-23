@@ -50,7 +50,7 @@ in
         type = lib.types.port;
       };
       rtcTcp = lib.mkOption {
-        default = 7883;
+        default = 7881;
         description = "TCP port for voice/video media (host and container).";
         type = lib.types.port;
       };
