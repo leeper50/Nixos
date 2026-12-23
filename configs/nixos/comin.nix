@@ -124,6 +124,7 @@ in
       {
         services.comin = {
           enable = true;
+          package = comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
           remotes = [
             {
               name = "origin";
