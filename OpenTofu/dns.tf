@@ -1,5 +1,5 @@
 locals {
-  # Defined in globals.nix (`networking.{tailscale,zerotier}.hosts`) and
+  # Defined in globals.nix (`networking.tailscale.hosts`) and
   # exported with `nix eval --json .#cloudflareDns`. `just tofu` regenerates
   # this file.
   cloudflare_dns = jsondecode(file("${path.module}/dns.json"))
@@ -61,16 +61,4 @@ resource "cloudflare_dns_record" "tailscale" {
   ttl     = 1
   proxied = false
   comment = "Managed by OpenTofu (Tailscale)"
-}
-
-resource "cloudflare_dns_record" "zerotier" {
-  for_each = local.dns_records.zerotier
-
-  zone_id = data.cloudflare_zone.primary.id
-  name    = each.value.name
-  type    = each.value.type
-  content = each.value.content
-  ttl     = 1
-  proxied = false
-  comment = "Managed by OpenTofu (ZeroTier)"
 }

@@ -150,7 +150,6 @@ in
           globals.domains.deviceNetbird
           globals.domains.devicePrimary
           globals.domains.deviceTailnet
-          globals.domains.deviceZerotier
         ];
 
         enable = true;

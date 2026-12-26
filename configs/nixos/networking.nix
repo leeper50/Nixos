@@ -29,7 +29,6 @@ in
       default = true;
       type = lib.types.bool;
     };
-    zerotier.enable = lib.mkEnableOption "Zerotier client";
   };
   config = lib.mkMerge [
     {
@@ -85,15 +84,6 @@ in
             setupKeyFile = config.age.secrets."netbird_setup_key.age".path;
           };
         };
-      };
-    })
-    (lib.mkIf (config.local.networking.zerotier.enable) {
-      networking.firewall.trustedInterfaces = [
-        "zt+"
-      ];
-      services.zerotierone = {
-        enable = true;
-        joinNetworks = [ "8e9cd4042e417300" ];
       };
     })
     (lib.mkIf (config.local.lan.enable) {

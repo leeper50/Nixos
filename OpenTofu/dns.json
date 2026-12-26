@@ -32,15 +32,6 @@
         }
       },
       "subdomain": "ts"
-    },
-    "zerotier": {
-      "hosts": {
-        "servercheap": {
-          "ipv4": "10.121.15.107",
-          "ipv6": "fd8e:9cd4:42e:4173:99:938e:9cd4:42e"
-        }
-      },
-      "subdomain": "zt"
     }
   },
   "zone": "dellhp.party"

@@ -209,10 +209,6 @@
               hosts = filterEnabled "tailscale" g.networking.tailscale.hosts;
               subdomain = "ts";
             };
-            zerotier = {
-              hosts = filterEnabled "zerotierone" g.networking.zerotier.hosts;
-              subdomain = "zt";
-            };
           };
           zone = g.domains.primary;
         };

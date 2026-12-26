@@ -10,7 +10,6 @@
     ../../configs/nixos/homelab/netbird.nix
     ../../configs/nixos/homelab/proxies.nix
     ../../configs/nixos/homelab/tuwunel.nix
-    ../../configs/nixos/homelab/zerotier.nix
     ./hardware-configuration.nix
   ];
   local = {
@@ -40,7 +39,6 @@
       microsocks.enable = true;
     };
     tuwunel.enable = true;
-    zerotier.enable = true;
   };
   networking = {
     defaultGateway = {

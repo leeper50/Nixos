@@ -14,7 +14,6 @@ let
   headscaleEnabled = config.services.headscale.enable;
   headplaneEnabled = config.services.headplane.enable;
   netbirdEnabled = config.local.netbird.enable or false;
-  zerotierEnabled = config.local.zerotier.enable or false;
 in
 {
   options.local.kanidm = {
@@ -110,19 +109,6 @@ in
                   "profile"
                   "email"
                   "groups"
-                ];
-              };
-            }
-            // lib.optionalAttrs zerotierEnabled {
-              ztnet = {
-                basicSecretFile = pass."ztnet_oidc_client_secret.age".path;
-                displayName = "ZTNet";
-                originLanding = "https://${config.local.zerotier.domain}";
-                originUrl = [ "https://${config.local.zerotier.domain}/api/auth/callback/oauth" ];
-                scopeMaps.admins = [
-                  "openid"
-                  "email"
-                  "profile"
                 ];
               };
             };
