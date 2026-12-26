@@ -5,6 +5,7 @@
   lib,
   nix-flatpak,
   nur,
+  pkgs,
   plasma-manager,
   secrets,
   stylix,
@@ -136,6 +137,13 @@
     power-profiles-daemon.enable = true;
     printing.enable = true;
     pulseaudio.enable = false;
+    # Moondrop webusb & webhid rules
+    udev.packages = [
+      (pkgs.writeTextDir "lib/udev/rules.d/70-moondrop.rules" ''
+        SUBSYSTEM=="usb", ATTRS{idVendor}=="35d8", ATTRS{idProduct}=="0123", TAG+="uaccess"
+        KERNEL=="hidraw*", ATTRS{idVendor}=="35d8", ATTRS{idProduct}=="0123", TAG+="uaccess"
+      '')
+    ];
     udisks2.enable = true;
     upower.enable = true;
     xserver.enable = true;
