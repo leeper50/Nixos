@@ -11,6 +11,7 @@ let
   ports = {
     homeassistant = 8123;
     mqtt = 1883;
+    whisper = 10300;
     zigbee2mqtt = 8099;
     zwavejs = 8100;
     zwavejsWs = 8101;
@@ -63,6 +64,20 @@ in
         };
       };
     };
+    whisper = {
+      enable = lib.mkEnableOption "the Wyoming faster-whisper speech-to-text server";
+      language = lib.mkOption {
+        default = "en";
+        description = "Language to transcribe.";
+        type = lib.types.str;
+      };
+      model = lib.mkOption {
+        default = "auto";
+        description = "Speech-to-text model; auto picks one based on the language.";
+        example = "small-int8";
+        type = lib.types.str;
+      };
+    };
     zwavejs = {
       enable = lib.mkEnableOption "zwavejs";
       serialPort = lib.mkOption {
@@ -91,10 +106,12 @@ in
         after =
           lib.optional cfg.mosquitto.enable "mosquitto.service"
           ++ lib.optional cfg.zigbee2mqtt.enable "zigbee2mqtt.service"
+          ++ lib.optional cfg.whisper.enable "wyoming-faster-whisper-homeassistant.service"
           ++ lib.optional cfg.zwavejs.enable "zwave-js-ui.service";
         wants =
           lib.optional cfg.mosquitto.enable "mosquitto.service"
           ++ lib.optional cfg.zigbee2mqtt.enable "zigbee2mqtt.service"
+          ++ lib.optional cfg.whisper.enable "wyoming-faster-whisper-homeassistant.service"
           ++ lib.optional cfg.zwavejs.enable "zwave-js-ui.service";
       };
       virtualisation.oci-containers = {
@@ -197,6 +214,14 @@ in
     (lib.mkIf (cfg.zigbee2mqtt.enable && config.services.caddy.enable) {
       services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
         zb = "reverse_proxy 127.0.0.1:${toString ports.zigbee2mqtt}";
+      };
+    })
+    (lib.mkIf cfg.whisper.enable {
+      services.wyoming.faster-whisper.servers.homeassistant = {
+        enable = true;
+        inherit (cfg.whisper) language model;
+        uri = "tcp://127.0.0.1:${toString ports.whisper}";
+        zeroconf.enable = false;
       };
     })
     (lib.mkIf cfg.zwavejs.enable {

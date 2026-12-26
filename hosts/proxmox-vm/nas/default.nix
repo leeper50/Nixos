@@ -69,6 +69,7 @@ in
     homeassistant = {
       enable = true;
       mosquitto.enable = true;
+      whisper.enable = true;
       zigbee2mqtt.enable = true;
       zwavejs.enable = true;
     };
