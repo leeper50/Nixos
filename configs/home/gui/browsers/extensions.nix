@@ -106,10 +106,6 @@ in
       programs.firefox.profiles.default.extensions = profileExtensions;
       programs.firefox.policies."3rdparty".Extensions = policyExtensions;
     })
-    (lib.mkIf config.local.browsers.floorp.enable {
-      programs.floorp.profiles.default.extensions = profileExtensions;
-      programs.floorp.policies."3rdparty".Extensions = policyExtensions;
-    })
     (lib.mkIf config.local.browsers.librewolf.enable {
       programs.librewolf.profiles.default.extensions = profileExtensions;
       programs.librewolf.policies."3rdparty".Extensions = policyExtensions;

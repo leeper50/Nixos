@@ -8,7 +8,6 @@
 let
   chromiumPackage = pkgs.chromium;
   firefoxPackage = pkgs.firefox-bin;
-  floorpPackage = pkgs.floorp-bin;
   librewolfPackage = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.librewolf else pkgs.librewolf-bin;
   commonFirefoxSettings = {
     enable = true;
@@ -64,7 +63,6 @@ in
   options.local.browsers = {
     chromium.enable = lib.mkEnableOption "chromium";
     firefox.enable = lib.mkEnableOption "firefox";
-    floorp.enable = lib.mkEnableOption "floorp";
     librewolf.enable = lib.mkEnableOption "librewolf";
   };
   imports = [ ./extensions.nix ];
@@ -82,12 +80,6 @@ in
       stylix.targets.firefox = commonStylixSettings;
       programs.firefox = lib.recursiveUpdate commonFirefoxSettings {
         package = firefoxPackage;
-      };
-    })
-    (lib.mkIf config.local.browsers.floorp.enable {
-      stylix.targets.floorp = commonStylixSettings;
-      programs.floorp = lib.recursiveUpdate commonFirefoxSettings {
-        package = floorpPackage;
       };
     })
     (lib.mkIf config.local.browsers.librewolf.enable {
