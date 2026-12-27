@@ -56,7 +56,6 @@ let
         "dellhplaptop.xyz"
         globals.domains.netbird
         globals.domains.primary
-        globals.domains.tailnet
       ]
     );
   };

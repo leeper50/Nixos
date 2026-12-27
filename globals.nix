@@ -7,10 +7,8 @@ let
   domains = rec {
     deviceNetbird = "${hostName}.${netbird}";
     devicePrimary = "${hostName}.${primary}";
-    deviceTailnet = "${hostName}.${tailnet}";
     netbird = "nb.${primary}";
     primary = "dellhp.party";
-    tailnet = "ts.${primary}";
   };
   mkHostRecords =
     domain:
@@ -86,8 +84,7 @@ in
           "2606:cc0:11:2351::1"
         ];
       }
-      // mkHostRecords domains.primary hosts
-      // mkHostRecords domains.tailnet tailscale.hosts;
+      // mkHostRecords domains.primary hosts;
       hosts = {
         action-runner = {
           ipv4 = "10.0.0.34";
@@ -158,44 +155,6 @@ in
         "149.112.112.112"
         "2620:fe::9"
         "2620:fe::fe"
-      ];
-    };
-    tailscale = rec {
-      hosts = {
-        action-runner = {
-          ipv4 = "100.64.0.3";
-          ipv6 = "fd7a:115c:a1e0::3";
-        };
-        laptop = {
-          ipv4 = "100.64.0.4";
-          ipv6 = "fd7a:115c:a1e0::4";
-        };
-        nas = {
-          ipv4 = "100.64.0.2";
-          ipv6 = "fd7a:115c:a1e0::2";
-        };
-        racknerd = {
-          ipv4 = "100.64.0.5";
-          ipv6 = "fd7a:115c:a1e0::5";
-        };
-        ser8 = {
-          ipv4 = "100.64.0.7";
-          ipv6 = "fd7a:115c:a1e0::7";
-        };
-        servercheap = {
-          ipv4 = "100.64.0.1";
-          ipv6 = "fd7a:115c:a1e0::1";
-        };
-        workstation = {
-          ipv4 = "100.64.0.6";
-          ipv6 = "fd7a:115c:a1e0::6";
-        };
-      };
-      ipv4 = "100.64.0.0/11";
-      ipv6 = "fd7a:115c:a1e0::/48";
-      subnet = [
-        ipv4
-        ipv6
       ];
     };
   };

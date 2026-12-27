@@ -1,7 +1,7 @@
-# Build caddy virtualHosts for each subdomain on the device's LAN and mesh vpn domains.
+# Build caddy virtualHosts for each subdomain on the device's LAN and NetBird domains.
 # A subdomain is either its caddy config, or { extraConfig; ipFilter; } where ipFilter
 # names a client_ip snippet from caddy.nix ("local_ips" by default, "friendly_ips", or
-# null for unrestricted). The filter only applies to the LAN domain, not the mesh vpns.
+# null for unrestricted). The filter only applies to the LAN domain, not NetBird.
 # e.g. localLib.mkCaddyVirtualHosts {
 #   sync = "reverse_proxy 127.0.0.1:8384";
 #   n = { extraConfig = "reverse_proxy 127.0.0.1:2586"; ipFilter = "friendly_ips"; };
@@ -49,5 +49,4 @@ in
 lib.listToAttrs (
   lib.concatMap (domain: mkHosts domain true) publicDomains
   ++ lib.optionals config.services.netbird.enable (mkHosts globals.domains.deviceNetbird false)
-  ++ lib.optionals config.services.tailscale.enable (mkHosts globals.domains.deviceTailnet false)
 )

@@ -149,7 +149,6 @@ in
           "dellhplaptop.xyz"
           globals.domains.deviceNetbird
           globals.domains.devicePrimary
-          globals.domains.deviceTailnet
         ];
 
         enable = true;

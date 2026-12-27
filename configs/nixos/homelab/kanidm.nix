@@ -11,8 +11,6 @@ let
   pass = config.age.secrets;
   kanidmPort = 9443;
   certDir = "/var/lib/kanidm/certs";
-  headscaleEnabled = config.services.headscale.enable;
-  headplaneEnabled = config.services.headplane.enable;
   netbirdEnabled = config.local.netbird.enable or false;
 in
 {
@@ -63,55 +61,27 @@ in
             groups = [ "admins" ];
             mailAddresses = [ globals.primaryEmail ];
           };
-          systems.oauth2 =
-            lib.optionalAttrs headscaleEnabled {
-              headscale = {
-                basicSecretFile = pass."headscale_oidc_client_secret.age".path;
-                displayName = "Headscale";
-                originLanding = "${config.services.headscale.settings.server_url}/admin";
-                originUrl = [ "${config.services.headscale.settings.server_url}/oidc/callback" ];
-                scopeMaps.admins = [
-                  "openid"
-                  "profile"
-                  "email"
-                  "groups"
-                ];
-              };
-            }
-            // lib.optionalAttrs headplaneEnabled {
-              headplane = {
-                basicSecretFile = pass."headplane_oidc_client_secret.age".path;
-                displayName = "Headplane";
-                originLanding = "${config.services.headplane.settings.server.base_url}/admin";
-                originUrl = [ "${config.services.headplane.settings.server.base_url}/admin/oidc/callback" ];
-                scopeMaps.admins = [
-                  "openid"
-                  "email"
-                  "profile"
-                ];
-              };
-            }
-            // lib.optionalAttrs netbirdEnabled {
-              # Public client: the dashboard and the CLI cannot keep a secret.
-              netbird = {
-                displayName = "NetBird";
-                enableLocalhostRedirects = true;
-                originLanding = "https://${config.services.netbird.server.domain}";
-                originUrl = [
-                  "https://${config.services.netbird.server.domain}/nb-auth"
-                  "https://${config.services.netbird.server.domain}/nb-silent-auth"
-                  "http://localhost:53000/"
-                ];
-                preferShortUsername = true;
-                public = true;
-                scopeMaps.admins = [
-                  "openid"
-                  "profile"
-                  "email"
-                  "groups"
-                ];
-              };
+          systems.oauth2 = lib.optionalAttrs netbirdEnabled {
+            # Public client: the dashboard and the CLI cannot keep a secret.
+            netbird = {
+              displayName = "NetBird";
+              enableLocalhostRedirects = true;
+              originLanding = "https://${config.services.netbird.server.domain}";
+              originUrl = [
+                "https://${config.services.netbird.server.domain}/nb-auth"
+                "https://${config.services.netbird.server.domain}/nb-silent-auth"
+                "http://localhost:53000/"
+              ];
+              preferShortUsername = true;
+              public = true;
+              scopeMaps.admins = [
+                "openid"
+                "profile"
+                "email"
+                "groups"
+              ];
             };
+          };
         };
       };
 

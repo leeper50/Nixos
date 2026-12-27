@@ -68,7 +68,6 @@
   };
   networking.hostName = globals.hostName;
   programs.fish.enable = true;
-  services.tailscale.enable = true;
   system.configurationRevision = self.rev or self.dirtyRev or null;
   system.defaults = {
     dock = {

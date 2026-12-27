@@ -88,7 +88,7 @@ in
       global = {
         "hosts allow" = lib.concatStringsSep " " (
           globals.networking.lan.subnets
-          ++ globals.networking.tailscale.subnet
+          ++ globals.networking.netbird.subnet
           ++ [
             "127.0.0.1"
             "::1"

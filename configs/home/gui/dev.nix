@@ -30,7 +30,6 @@ let
       prisma.prisma
       rust-lang.rust-analyzer
       svelte.svelte-vscode
-      tailscale.vscode-tailscale
       tamasfe.even-better-toml
       vadimcn.vscode-lldb
       vscode-icons-team.vscode-icons

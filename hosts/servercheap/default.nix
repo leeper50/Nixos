@@ -4,7 +4,6 @@
     ../../configs/nixos
     ../../configs/nixos/homelab/fluxer.nix
     ../../configs/nixos/homelab/gatus.nix
-    ../../configs/nixos/homelab/headscale.nix
     ../../configs/nixos/homelab/kanidm.nix
     ../../configs/nixos/homelab/murmur.nix
     ../../configs/nixos/homelab/netbird.nix
@@ -34,7 +33,6 @@
         51820
       ];
     };
-    headscale.enable = true;
     kanidm.enable = true;
     murmur = {
       enable = true;

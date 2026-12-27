@@ -68,8 +68,7 @@ let
     config.local.caddy.domain
   ]
   ++ config.local.caddy.extraDomains
-  ++ lib.optional config.services.netbird.enable globals.domains.deviceNetbird
-  ++ lib.optional config.services.tailscale.enable globals.domains.deviceTailnet;
+  ++ lib.optional config.services.netbird.enable globals.domains.deviceNetbird;
   prebuiltPlugins =
     lib.mapAttrs'
       (name: value: lib.nameValuePair (lib.removePrefix "openclaw-runtime-plugin-" name) value)

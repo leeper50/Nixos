@@ -15,7 +15,7 @@ let
   ]
   ++ globals.networking.docker.subnets
   ++ globals.networking.lan.subnets
-  ++ globals.networking.tailscale.subnet;
+  ++ globals.networking.netbird.subnet;
   caddyLogDir = config.services.caddy.logDir;
   caddyLine = ''^\{"level":"[^"]*",[^{]*"logger":"http\.log\.access[^"]*","msg":"handled request","request":\{"remote_ip":"<HOST>",.*'';
   caddyJail = logpath: filter: settings: {

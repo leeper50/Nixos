@@ -30,12 +30,4 @@ or begin
     exit 1
 end
 
-nix eval --json .#cloudflareDns 2>/dev/null | jq . >OpenTofu/dns.json.new
-and mv OpenTofu/dns.json.new OpenTofu/dns.json
-or begin
-    rm -f OpenTofu/dns.json.new
-    echo "failed to evaluate .#cloudflareDns" >&2
-    exit 1
-end
-
 tofu -chdir=OpenTofu $argv

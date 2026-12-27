@@ -13,7 +13,7 @@ let
     rpcbind = 111;
     statd = 4000;
   };
-  sources = globals.networking.lan.subnets ++ globals.networking.tailscale.subnet;
+  sources = globals.networking.lan.subnets ++ globals.networking.netbird.subnet;
   exportTo =
     path:
     "${path} " + lib.concatMapStringsSep " " (s: "${s}(rw,async,no_subtree_check,root_squash)") sources;

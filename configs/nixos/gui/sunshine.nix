@@ -165,7 +165,6 @@ in
           csrf_allowed_origins = lib.concatMapStringsSep "," (d: "https://sunshine.${d}") [
             globals.domains.deviceNetbird
             globals.domains.devicePrimary
-            globals.domains.deviceTailnet
           ];
           pkey = "${certDir}/key.pem";
         };

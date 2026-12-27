@@ -188,17 +188,6 @@ in
                 useACMEHost = globals.domains.deviceNetbird;
               };
             })
-            (lib.mkIf config.services.tailscale.enable {
-              "*.${globals.domains.deviceTailnet}" = {
-                extraConfig = "abort";
-                serverAliases = [ globals.domains.deviceTailnet ];
-                useACMEHost = globals.domains.deviceTailnet;
-              };
-              "w.${globals.domains.deviceTailnet}" = {
-                extraConfig = "reverse_proxy localhost:${toString config.services.whoami.port}";
-                useACMEHost = globals.domains.deviceTailnet;
-              };
-            })
           ];
         };
         whoami.enable = true;
