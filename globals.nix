@@ -47,7 +47,7 @@ in
   # Public keys from the secrets repo: keys.age.<name> and keys.ssh.<name>.
   inherit keys;
   locale = "en_US.UTF-8";
-  networking = rec {
+  networking = {
     docker = rec {
       ipv4 = "172.30.0.0/16";
       ipv6 = "fd06:6a55:3bd2:ed3d::/64";
@@ -142,8 +142,8 @@ in
       ) swarmNodes;
     };
     netbird = rec {
-      ipv4 = "100.96.0.0/11";
-      ipv6 = "fd00:4e42::/32";
+      ipv4 = "100.64.0.0/10";
+      ipv6 = "fd58:7125:cafc:d1ed::/64";
       subnet = [
         ipv4
         ipv6
