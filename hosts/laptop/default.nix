@@ -13,6 +13,10 @@
   local = {
     docker.enable = true;
     mounts.autoMount = true;
+    packages.ai.ollama.container = {
+      enable = true;
+      gpu = "nvidia";
+    };
     restic.backups.home = {
       exclude = [
         "*cache*"

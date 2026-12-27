@@ -3,6 +3,7 @@
   config,
   globals,
   lib,
+  osConfig ? { },
   pkgs,
   systemType,
   ...
@@ -99,6 +100,22 @@ in
         fzf.enableFishIntegration = true;
       };
     }
+    # Hosts running Ollama in a container (configs/nixos/ollama.nix) have no
+    # ollama binary; forward the CLI into the container instead.
+    (lib.mkIf (osConfig.local.packages.ai.ollama.container.enable or false) {
+      programs.fish.functions.ollama = {
+        description = "Run the ollama CLI inside the ollama container";
+        body = ''
+          if test "$argv[1]" = logs
+              docker logs $argv[2..-1] ollama
+              return $status
+          end
+          set -l flags -i
+          isatty stdin; and isatty stdout; and set -a flags -t
+          docker exec $flags ollama ollama $argv
+        '';
+      };
+    })
     (lib.mkIf config.programs.lf.enable {
       programs.fish.functions = {
         lf = ''

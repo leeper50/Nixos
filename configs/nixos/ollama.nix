@@ -2,6 +2,8 @@
   Ollama server, for GUI machines and servers alike.
 
   - Vulkan by default (hosts override the package, e.g. ollama-rocm)
+  - Optional container mode: runs the official image instead of the nixpkgs
+    package, on host networking so the NixOS firewall still applies
   - LAN firewall rule, unless bound to loopback
   - Optional sleep inhibitor while a model is loaded
   - Caddy reverse proxy at ai.<domain>
@@ -18,6 +20,14 @@
 }:
 let
   cfg = config.local.packages.ai.ollama;
+  port = toString config.services.ollama.port;
+  # renovate: datasource=docker
+  image = "ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5";
+  unit =
+    if cfg.container.enable then
+      "${config.virtualisation.oci-containers.backend}-ollama.service"
+    else
+      "ollama.service";
   isLoopback = lib.elem cfg.host [
     "127.0.0.1"
     "::1"
@@ -33,7 +43,7 @@ let
     ];
     text = ''
       interval=15
-      url=http://127.0.0.1:${toString config.services.ollama.port}/api/ps
+      url=http://127.0.0.1:${port}/api/ps
 
       loaded() {
         curl -sf --max-time 2 "$url" | jq -e '.models | length > 0' >/dev/null
@@ -58,6 +68,17 @@ let
 in
 {
   options.local.packages.ai.ollama = {
+    container = {
+      enable = lib.mkEnableOption "running Ollama in a container instead of the nixpkgs package";
+      gpu = lib.mkOption {
+        default = "none";
+        description = "GPU to pass into the container.";
+        type = lib.types.enum [
+          "none"
+          "nvidia"
+        ];
+      };
+    };
     context_length = lib.mkOption {
       type = lib.types.int;
       default = 4096;
@@ -84,8 +105,8 @@ in
           tcpPorts = [ config.services.ollama.port ];
         }
       );
+      # Set even in container mode, so host overrides reach the container too.
       services.ollama = {
-        enable = true;
         environmentVariables = {
           "OLLAMA_CONTEXT_LENGTH" = toString cfg.context_length;
           "OLLAMA_FLASH_ATTENTION" = "1";
@@ -93,16 +114,49 @@ in
           "OLLAMA_ORIGINS" = "*";
         };
         inherit (cfg) host;
+      };
+    })
+    (lib.mkIf (cfg.enable && !cfg.container.enable) {
+      services.ollama = {
+        enable = true;
         package = lib.mkDefault pkgs.ollama-vulkan;
+      };
+    })
+    (lib.mkIf (cfg.enable && cfg.container.enable) {
+      assertions = [
+        {
+          assertion = config.services.ollama.loadModels == [ ];
+          message = "services.ollama.loadModels is not supported with local.packages.ai.ollama.container.";
+        }
+      ];
+      hardware.nvidia-container-toolkit.enable = lib.mkIf (cfg.container.gpu == "nvidia") true;
+      systemd.services.${lib.removeSuffix ".service" unit} = lib.mkIf (cfg.container.gpu == "nvidia") {
+        after = [ "nvidia-container-toolkit-cdi-generator.service" ];
+        wants = [ "nvidia-container-toolkit-cdi-generator.service" ];
+      };
+      virtualisation.oci-containers = {
+        backend = "docker";
+        containers.ollama = {
+          environment = config.services.ollama.environmentVariables // {
+            OLLAMA_HOST = "${cfg.host}:${port}";
+          };
+          extraOptions = [
+            "--network=host"
+          ]
+          ++ lib.optional (cfg.container.gpu == "nvidia") "--device=nvidia.com/gpu=all";
+          inherit image;
+          # Same store as the native service, so models carry over.
+          volumes = [ "/var/lib/ollama:/root/.ollama" ];
+        };
       };
     })
     (lib.mkIf (cfg.enable && cfg.inhibitSleep) {
       systemd.services.ollama-inhibit = {
-        after = [ "ollama.service" ];
+        after = [ unit ];
         description = "Block sleep while an Ollama model is loaded";
-        partOf = [ "ollama.service" ];
+        partOf = [ unit ];
         wantedBy = [ "multi-user.target" ];
-        wants = [ "ollama.service" ];
+        wants = [ unit ];
         serviceConfig = {
           ExecStart = lib.getExe ollamaInhibit;
           Restart = "always";
@@ -112,7 +166,7 @@ in
     })
     (lib.mkIf (cfg.enable && config.services.caddy.enable) {
       services.caddy.virtualHosts = localLib.mkCaddyVirtualHosts {
-        ai = "reverse_proxy 127.0.0.1:${toString config.services.ollama.port}";
+        ai = "reverse_proxy 127.0.0.1:${port}";
       };
     })
   ];
