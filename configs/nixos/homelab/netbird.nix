@@ -107,7 +107,6 @@ in
             };
           };
         };
-        # The default 9091 is Authelia's port.
         signal.metricsPort = 9093;
       };
       systemd.services.netbird-management = {
