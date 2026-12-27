@@ -5,7 +5,6 @@
     ../../configs/nixos/homelab/fluxer.nix
     ../../configs/nixos/homelab/gatus.nix
     ../../configs/nixos/homelab/kanidm.nix
-    ../../configs/nixos/homelab/murmur.nix
     ../../configs/nixos/homelab/netbird.nix
     ../../configs/nixos/homelab/proxies.nix
     ../../configs/nixos/homelab/tuwunel.nix
@@ -34,11 +33,6 @@
       ];
     };
     kanidm.enable = true;
-    murmur = {
-      enable = true;
-      name = "Freedom General";
-      tls.enable = true;
-    };
     netbird.enable = true;
     proxies.microsocks.enable = true;
     tuwunel.enable = true;
