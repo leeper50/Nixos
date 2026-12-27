@@ -33,9 +33,6 @@ nix-darwin macbook. Read `README.md` for the folder layout and the Proxmox VM wo
 - **Docker published ports bypass the NixOS firewall.** Docker DNATs them
   before `networking.firewall` sees the traffic. For LAN-only services, use
   host networking or bind to `127.0.0.1` behind Caddy.
-- **Temporary pins.** `nixpkgs-authelia` in `flake.nix` holds authelia back
-  until nixpkgs is fixed; its database is at schema 29, so never pin anything
-  older. Remove the input and its overlay together.
 
 ## Conventions
 

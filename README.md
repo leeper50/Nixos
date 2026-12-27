@@ -6,7 +6,7 @@ To customize this configuration for your needs:
 
 1. Replace values in `/globals.nix` with your own.
 2. Point the `secrets` input in `/flake.nix` at your own private repo of agenix secrets (with `secrets.nix`, `keys.nix` and `default.nix`), and replace secrets and their filenames as necessary.
-3. Modify the `/configs/home/accounts.nix` file according to your requirements.
+3. Modify the `/configs/home/gui/accounts.nix` file according to your requirements.
 4. Adjust the `/flake.nix` file to match your system configuration.
 
 It is recommended to place this repository in `$HOME/Nix`, as shell functions expect it there.
