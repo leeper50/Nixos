@@ -59,7 +59,6 @@ in
       type = lib.types.enum [
         "hyprland"
         "plasma"
-        "sway"
       ];
       default = user.desktop;
       description = "Desktop the login screen starts for ${name} on gui hosts. Hosts install every enabled user's desktop.";

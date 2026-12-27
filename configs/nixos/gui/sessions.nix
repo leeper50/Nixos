@@ -25,10 +25,6 @@ let
         export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
         exec ${plasma-workspace}/libexec/plasma-dbus-run-session-if-needed ${plasma-workspace}/bin/startplasma-wayland
       '';
-    sway = ''
-      export XDG_CURRENT_DESKTOP=sway:wlroots XDG_SESSION_DESKTOP=sway
-      exec ${config.programs.sway.package}/bin/sway
-    '';
   };
   # SDDM remembers one last session for everyone, so this session starts
   # whichever desktop the logged-in user has.
@@ -95,7 +91,7 @@ in
         '')
       ];
     })
-    (lib.mkIf (uses "hyprland" || uses "sway") {
+    (lib.mkIf (uses "hyprland") {
       environment.systemPackages =
         with pkgs;
         [
@@ -139,14 +135,6 @@ in
       ];
       programs.kde-pim.enable = false;
       services.desktopManager.plasma6.enable = true;
-    })
-    (lib.mkIf (uses "sway") {
-      environment.systemPackages = [ pkgs.awww ];
-      programs.sway = {
-        enable = true;
-        # Do not install sway's extra packages.
-        extraPackages = [ ];
-      };
     })
   ];
 }

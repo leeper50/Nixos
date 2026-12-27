@@ -11,7 +11,6 @@
 let
   isHyprland = systemType == "Nixos" && osConfig.local.users.walter.desktop == "hyprland";
   isPlasma = systemType == "Nixos" && osConfig.local.users.walter.desktop == "plasma";
-  isSway = systemType == "Nixos" && osConfig.local.users.walter.desktop == "sway";
 in
 {
   imports = [
@@ -25,11 +24,12 @@ in
     ./flatpak.nix
   ]
   # NixOS imports games.nix as a system module so it can set up steam.
-  ++ lib.optional (isSway || isHyprland) ./desktops/noctalia.nix
   ++ lib.optional (systemType != "Nixos") ./games.nix
-  ++ lib.optional isHyprland ./desktops/hyprland.nix
   ++ lib.optional isPlasma ./desktops/plasma.nix
-  ++ lib.optional isSway ./desktops/sway.nix;
+  ++ lib.optionals isHyprland [
+    ./desktops/hyprland.nix
+    ./desktops/noctalia.nix
+  ];
   config = lib.mkMerge [
     {
       fonts.fontconfig.enable = true;
