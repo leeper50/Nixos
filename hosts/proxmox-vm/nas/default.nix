@@ -65,6 +65,7 @@ in
     fail2ban.jails.traefik.enable = true;
     forgejo.server.enable = true;
     gatus.reporter.enable = true;
+    geoip.enable = true;
     gotify.enable = true;
     homeassistant = {
       enable = true;

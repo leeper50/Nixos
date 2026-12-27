@@ -25,6 +25,7 @@
     ./comin.nix
     ./docker.nix
     ./fail2ban.nix
+    ./geoip.nix
     ./homepage.nix
     ./mounts.nix
     ./ollama.nix

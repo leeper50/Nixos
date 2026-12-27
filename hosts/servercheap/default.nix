@@ -22,6 +22,18 @@
       nodeIP = globals.networking.lan.hosts.servercheap.ipv4;
     };
     gatus.enable = true;
+    geoip = {
+      enable = true;
+      exemptTCPPorts = [
+        80
+        443
+      ];
+      exemptUDPPorts = [
+        443
+        3478
+        51820
+      ];
+    };
     headscale.enable = true;
     kanidm.enable = true;
     murmur = {
