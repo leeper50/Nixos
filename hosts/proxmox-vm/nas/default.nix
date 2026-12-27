@@ -100,19 +100,14 @@ in
     postgresql = {
       databases = [
         "forgejo"
-        "freshrss"
         "mealie"
-        "miniflux"
-        "rxresume"
         "vaultwarden"
       ];
       enable = true;
     };
     redis = {
-      databases = [
-        "rxresume"
-      ];
-      enable = true;
+      databases = [ ];
+      enable = false;
     };
     renovate.enable = true;
     rustfs.enable = true;
