@@ -8,7 +8,6 @@ in
     blueman
     grimblast
     pavucontrol
-    waypaper
     wl-clipboard
     wtype
   ];

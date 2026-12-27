@@ -124,7 +124,6 @@ in
           kotlin-language-server
           lldb_22
           markdown-oxide
-          mcp-nixos
           ninja
           nixos-anywhere
           onefetch

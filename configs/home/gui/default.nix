@@ -217,7 +217,6 @@ in
         ffmpeg-full
         freac
         gimp
-        handbrake
         imgbrd-grabber
         kdePackages.filelight
         kdePackages.kdenlive
