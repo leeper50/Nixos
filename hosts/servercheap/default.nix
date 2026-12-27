@@ -40,14 +40,7 @@
       tls.enable = true;
     };
     netbird.enable = true;
-    proxies = {
-      i2p = {
-        enable = false;
-        enableIPv6 = true;
-        port = 59230;
-      };
-      microsocks.enable = true;
-    };
+    proxies.microsocks.enable = true;
     tuwunel.enable = true;
   };
   networking = {

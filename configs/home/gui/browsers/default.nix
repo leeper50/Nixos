@@ -45,7 +45,6 @@ let
     profileNames = [ "default" ];
   };
   proxySettings = {
-    "browser.fixup.domainsuffixwhitelist.i2p" = true;
     "network.proxy.autoconfig_url" = "https://c.nas.${globals.domains.primary}/public/proxy.pac";
     "network.proxy.type" = 2;
     "network.proxy.no_proxies_on" = lib.strings.join "," (
