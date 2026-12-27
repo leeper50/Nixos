@@ -16,8 +16,8 @@
     ../../home/gui/games.nix
     ../../home/gui/packages
     ../../home/gui/stylix.nix
+    ../../home/syncthing.nix
     ../power.nix
-    ../syncthing.nix
     ../u2f.nix
     ./ai.nix
     ./nix-ld.nix

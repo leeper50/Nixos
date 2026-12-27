@@ -2,6 +2,7 @@
   config,
   globals,
   lib,
+  localLib,
   systemType,
   pkgs,
   secrets,
@@ -186,13 +187,33 @@ in
                 type
                 ;
             }) enabledFolders;
+            options.relaysEnabled = false;
           };
         };
       }
       (lib.optionalAttrs (systemType == "Nixos") {
+        networking.firewall = localLib.mkFirewallRules {
+          service = "syncthing";
+          sources = globals.networking.lan.subnets;
+          tcpPorts = [ 22000 ] ++ lib.optional (!config.services.caddy.enable) 8384;
+          udpPorts = [
+            22000
+            21027
+          ];
+        };
+        services.caddy.virtualHosts = lib.mkIf config.services.caddy.enable (
+          localLib.mkCaddyVirtualHosts {
+            sync = "reverse_proxy 127.0.0.1:8384";
+          }
+        );
         services.syncthing = {
+          configDir = "${config.local.syncthing.home}/Sync/.config/syncthing";
+          databaseDir = "${config.local.syncthing.home}/Sync/.config/syncthing";
+          dataDir = "${config.local.syncthing.home}/Sync";
+          group = "walter";
           guiPasswordFile = config.age.secrets."user_walter_clear.age".path;
           settings.gui.user = "walter";
+          user = "walter";
         };
         systemd.services.build-stignore = {
           description = "Populate .stignore files for all shares.";

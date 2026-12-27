@@ -11,7 +11,7 @@ in
 {
   imports = [
     ../../../configs/nixos/homelab
-    ../../../configs/nixos/syncthing.nix
+    ../../../configs/home/syncthing.nix
     disko.nixosModules.disko
     (import ../vm-disk-config.nix {
       dataMountpoint = "/mnt/attic";
@@ -182,6 +182,5 @@ in
     loadModels = [ "qwen3:4b-instruct-2507-q4_K_M" ];
     package = pkgs.ollama;
   };
-  systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/mnt/media" ];
   system.stateVersion = "25.11";
 }
