@@ -179,6 +179,22 @@
         "type": "github"
       }
     },
+    "country-ip-blocks": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798252650,
+        "narHash": "sha256-hsy/PeilrcS58mDTHcdk4oHG1ZyYZSMjw7DOgi+sdDo=",
+        "owner": "ipverse",
+        "repo": "country-ip-blocks",
+        "rev": "40c17085388ee7cb4606ea427b49ecfcd1e6f18d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipverse",
+        "repo": "country-ip-blocks",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1796168165,
@@ -753,6 +769,7 @@
         "bun2nix": "bun2nix",
         "comin": "comin",
         "copyparty": "copyparty",
+        "country-ip-blocks": "country-ip-blocks",
         "darwin": "darwin",
         "disko": "disko",
         "git-hooks": "git-hooks",

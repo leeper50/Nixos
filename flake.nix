@@ -18,6 +18,10 @@
       url = "github:9001/copyparty";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    country-ip-blocks = {
+      url = "github:ipverse/country-ip-blocks";
+      flake = false;
+    };
     darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -125,6 +129,7 @@
               bun2nix
               comin
               copyparty
+              country-ip-blocks
               disko
               nix-openclaw
               secrets
