@@ -140,7 +140,6 @@
           }
           // lib.optionalAttrs isGui {
             inherit (inputs)
-              darwin
               nix-flatpak
               nix-vscode-extensions
               nur
