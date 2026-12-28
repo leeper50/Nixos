@@ -1,5 +1,31 @@
-{ globals, ... }:
 {
+  lib,
+  pkgs,
+  globals,
+  ...
+}:
+{
+  imports = [ ../known-hosts.nix ];
+  # libssh (Dolphin's sftp://) breaks on mldsa44 keys.
+  # mldsa keys get their own file libssh doesn't check.
+  programs.ssh.knownHostsFiles = [
+    (pkgs.writeText "known_hosts_mldsa44" (
+      lib.concatStrings (
+        lib.mapAttrsToList (
+          name: keys:
+          lib.optionalString (keys ? mldsa44-ed25519) ''
+            ${
+              lib.concatMapStringsSep "," (host: "[${host}]:${toString globals.sshPort}") [
+                "${name}.${globals.domains.primary}"
+                "${name}.${globals.domains.netbird}"
+                "${name}.local"
+              ]
+            } ${keys.mldsa44-ed25519}
+          ''
+        ) (builtins.intersectAttrs globals.networking.lan.hosts globals.keys.ssh)
+      )
+    ))
+  ];
   services.openssh = {
     allowSFTP = true;
     enable = true;

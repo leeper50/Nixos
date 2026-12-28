@@ -9,8 +9,9 @@
 }:
 {
   imports = [
-    agenix.darwinModules.default
+    ../known-hosts.nix
     "${secrets}/default.nix"
+    agenix.darwinModules.default
   ];
   age.identityPaths = [
     globals.age.hostIdentity
