@@ -31,7 +31,6 @@ let
       rust-lang.rust-analyzer
       svelte.svelte-vscode
       tamasfe.even-better-toml
-      vadimcn.vscode-lldb
       vscode-icons-team.vscode-icons
     ]
     ++ lib.optionals config.local.packages.ai.claude.enable [ anthropic.claude-code ];
@@ -72,7 +71,6 @@ let
     "git.enableSmartCommit" = true;
     "git.fetchOnPull" = true;
     "js/ts.updateImportsOnFileMove.enabled" = "always";
-    "lldb.suppressUpdateNotifications" = true;
     "nix.enableLanguageServer" = true;
     "nix.hiddenLanguageServerErrors" = [
       "textDocument/definition"
@@ -122,7 +120,6 @@ in
           just-lsp
           kotlin
           kotlin-language-server
-          lldb_22
           markdown-oxide
           ninja
           nixos-anywhere
