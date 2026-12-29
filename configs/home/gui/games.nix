@@ -65,9 +65,7 @@ in
     (forWalter {
       home.packages = [
         pkgs.cinny-desktop
-        pkgs.element-desktop
         pkgs.moonlight-qt
-        pkgs.mumble
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         pkgs.amethyst-mod-manager

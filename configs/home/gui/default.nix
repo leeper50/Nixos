@@ -54,10 +54,8 @@ in
           nixd
           nixfmt
           oxipng
-          photocraft
           pistol
           qownnotes
-          remmina
         ];
         pointerCursor.enable = pkgs.stdenv.hostPlatform.isLinux;
       };
@@ -223,8 +221,10 @@ in
         kdePackages.tokodon
         marktext
         parsec-bin
+        photocraft
         pulseaudio
         qt5.qttools
+        remmina
         qview
         sqlitebrowser
         theclicker
