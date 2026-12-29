@@ -19,6 +19,18 @@
       "before 5am"
     ]
   },
+  "packageRules": [
+    {
+      "description": "Update Komodo core and periphery together",
+      "groupName": "komodo",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/moghtech/komodo-*"
+      ]
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
