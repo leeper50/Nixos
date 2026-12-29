@@ -8,7 +8,6 @@
   ...
 }:
 let
-  komodo_version = "2.3.4";
   swarmNetworks = {
     proxy = true;
     socket-proxy = false;
@@ -152,7 +151,8 @@ in
                 PERIPHERY_CORE_PUBLIC_KEYS = "MCowBQYDK2VuAyEAsxfy2FMcYn36sr7Sj/syAkaFxGIH6LKaOnYTF+578jo=";
                 PERIPHERY_SSL_ENABLED = "true";
               };
-              image = "ghcr.io/moghtech/komodo-periphery:${komodo_version}";
+              # renovate: datasource=docker
+              image = "ghcr.io/moghtech/komodo-periphery:2.3.4@sha256:fb4b52961fcce7a31e3776930e422967b6640f653de876f59f26dea243e29beb";
               ports = [ "8120:8120" ];
               volumes = [
                 "/etc/komodo:/etc/komodo"
@@ -220,7 +220,8 @@ in
                   KOMODO_INIT_ADMIN_USERNAME = "walter";
                   KOMODO_LOCAL_AUTH = "true";
                 };
-                image = "ghcr.io/moghtech/komodo-core:${komodo_version}";
+                # renovate: datasource=docker
+                image = "ghcr.io/moghtech/komodo-core:2.3.4@sha256:91b2afd7b3bb2abea0ebd3046d65ec457eb1f3d505868d1d60cb0f8562490ef9";
                 networks = [
                   "komodo"
                   "proxy"
@@ -245,7 +246,8 @@ in
                   placement.constraints = [ "node.role == manager" ];
                 };
                 command = "--quiet --wiredTigerCacheSizeGB 0.25";
-                image = "mongo:7";
+                # renovate: datasource=docker
+                image = "mongo:7@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208";
                 networks = [ "komodo" ];
                 volumes = [
                   "mongo-config:/data/configdb"
