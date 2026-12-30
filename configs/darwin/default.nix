@@ -47,7 +47,6 @@
     casks = [
       "elegoo-slicer"
       "freac"
-      "keepassxc"
       "netbird-app"
       "onlyoffice"
       "parsec"
