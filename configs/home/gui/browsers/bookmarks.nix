@@ -49,7 +49,7 @@
           }
           {
             name = "Nix-Darwin";
-            url = "https://nix-darwin.github.io/nix-darwin/manual/";
+            url = "https://nix-darwin.github.io/nix-darwin/manual/index.html";
           }
         ];
       }
