@@ -105,10 +105,6 @@ in
       ];
       enable = true;
     };
-    redis = {
-      databases = [ ];
-      enable = false;
-    };
     renovate.enable = true;
     rustfs.enable = true;
     seerr.enable = true;

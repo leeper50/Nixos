@@ -38,7 +38,7 @@ in
       tcpPorts = lib.attrValues ports;
     };
     services.redis = {
-      package = pkgs.valkey;
+      package = pkgs.redis;
       servers = lib.mapAttrs (name: port: {
         enable = true;
         bind = "127.0.0.1 ${globals.networking.lan.hosts.${config.networking.hostName}.ipv4}";
