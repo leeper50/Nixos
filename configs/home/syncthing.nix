@@ -49,7 +49,7 @@ let
       path = "${config.local.syncthing.home}/Downloads";
     };
     "FreeTube" = {
-      devices = lib.filter (name: name != "macbook") (devices.desktops ++ devices.servers);
+      devices = devices.desktops ++ devices.servers;
       id = "kembu-qwjnf";
       ignores = [
         "(?i)*cache"
@@ -57,7 +57,11 @@ let
         "SingletonLock"
         "SingletonSocket"
       ];
-      path = "${config.local.syncthing.home}/.var/app/io.freetubeapp.FreeTube/config/FreeTube";
+      path =
+        if systemType == "NixDarwin" then
+          "${config.local.syncthing.home}/Library/Application Support/FreeTube"
+        else
+          "${config.local.syncthing.home}/.var/app/io.freetubeapp.FreeTube/config/FreeTube";
     };
     "GlobalShare" = {
       devices = devices.all;
