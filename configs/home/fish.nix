@@ -35,7 +35,7 @@ in
           functions = {
             build = ''
               git -C $NH_FLAKE pull;
-              nh ${nhTarget} build --dry --out-link ~/Nix/result
+              nh ${nhTarget} build ${lib.optionalString (systemType == "Nixos") "--dry "}--out-link ~/Nix/result
             '';
             clean = "sudo nh clean all";
             fish_prompt = {
