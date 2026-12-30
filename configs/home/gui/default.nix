@@ -30,6 +30,11 @@ in
     ./desktops/hyprland.nix
     ./desktops/noctalia.nix
   ];
+  options.local.homebrew.casks = lib.mkOption {
+    default = [ ];
+    description = "Homebrew casks to install on macOS, read by configs/darwin.";
+    type = lib.types.listOf lib.types.str;
+  };
   config = lib.mkMerge [
     {
       fonts.fontconfig.enable = true;
@@ -332,6 +337,14 @@ in
           wireguard-tools
         ];
       };
+      local.homebrew.casks = [
+        "elegoo-slicer"
+        "freac"
+        "netbird-app"
+        "onlyoffice"
+        "parsec"
+        "qview"
+      ];
     })
   ];
 }

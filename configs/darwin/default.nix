@@ -1,5 +1,6 @@
 {
   agenix,
+  config,
   globals,
   lib,
   pkgs,
@@ -44,14 +45,7 @@
   ];
   homebrew = {
     brews = [ ];
-    casks = [
-      "elegoo-slicer"
-      "freac"
-      "netbird-app"
-      "onlyoffice"
-      "parsec"
-      "qview"
-    ];
+    casks = config.home-manager.users.walter.local.homebrew.casks;
     enable = true;
     enableFishIntegration = true;
   };
