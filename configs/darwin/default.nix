@@ -66,6 +66,13 @@
     settings = {
       auto-optimise-store = true;
       experimental-features = "nix-command flakes";
+      post-build-hook = toString (
+        pkgs.writeShellScript "post-build-hook" ''
+          set -euf
+          export IFS=' '
+          chmod -R u+w $OUT_PATHS 2>/dev/null || true
+        ''
+      );
     };
   };
   networking.hostName = globals.hostName;
