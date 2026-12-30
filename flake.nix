@@ -22,6 +22,10 @@
       url = "github:ipverse/country-ip-blocks";
       flake = false;
     };
+    creamlinux = {
+      url = "github:Novattz/creamlinux-installer";
+      flake = false;
+    };
     darwin = {
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -140,6 +144,7 @@
           }
           // lib.optionalAttrs isGui {
             inherit (inputs)
+              creamlinux
               nix-flatpak
               nix-vscode-extensions
               nur

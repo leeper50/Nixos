@@ -214,6 +214,22 @@
         "type": "github"
       }
     },
+    "creamlinux": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797637717,
+        "narHash": "sha256-poocddiJq9WxnyhBI3KRQpc2Q0GDJyBwY4bs2AZbx1I=",
+        "owner": "Novattz",
+        "repo": "creamlinux-installer",
+        "rev": "bf6d34ee90750f5ab236851985aa201cedba781c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Novattz",
+        "repo": "creamlinux-installer",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -774,6 +790,7 @@
         "comin": "comin",
         "copyparty": "copyparty",
         "country-ip-blocks": "country-ip-blocks",
+        "creamlinux": "creamlinux",
         "darwin": "darwin",
         "disko": "disko",
         "git-hooks": "git-hooks",
