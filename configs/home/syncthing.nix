@@ -35,7 +35,6 @@ let
         "(?d)*.fdb_latexmk"
         "(?d)*.fls"
         "(?d)*.synctex.gz"
-        "(?d)/Programs/Typescript/NewWebsite/build"
         "(?d)a.out"
       ];
     };
@@ -69,8 +68,8 @@ let
       devices = devices.all;
       id = "extbw-xzgpn";
       ignores = [
-        ".obsidian/workspace-mobile.json"
-        ".obsidian/workspace.json"
+        "workspace-mobile.json"
+        "workspace.json"
       ];
     };
     "Phone" = {
