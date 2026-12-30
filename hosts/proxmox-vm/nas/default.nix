@@ -82,7 +82,6 @@ in
       contextWindow = 262144;
       enable = true;
       model = "hf.co/unsloth/gemma-4-26B-A4B-it-GGUF:UD-IQ4_XS";
-      repos.Nixos = "https://${globals.forgejo.domain}/wleeper13/Nixos.git";
       matrix = {
         allowFrom = [ "@bojenkins:${globals.domains.primary}" ];
         userId = "@openclaw:${globals.domains.primary}";
