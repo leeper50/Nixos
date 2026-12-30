@@ -8,6 +8,10 @@
   ...
 }:
 {
+  home.packages = with pkgs; [
+    freetube
+    filezilla
+  ];
   imports = [
     (import ../../configs/home { inherit lib pkgs profile; })
     ../../configs/home/syncthing.nix
