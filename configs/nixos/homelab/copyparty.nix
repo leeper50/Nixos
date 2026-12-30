@@ -60,7 +60,7 @@ in
           };
           "/public" = {
             access = {
-              r = "*";
+              g = "*";
               rwmda = "walter";
             };
             path = "/srv/copyparty/public";
