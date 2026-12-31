@@ -35,16 +35,6 @@
     profile = "gui";
   };
 
-  macbook = {
-    channel = "unstable";
-    class = "darwin";
-    modules = [
-      ./macbook
-    ];
-    profile = "gui";
-    system = "aarch64-darwin";
-  };
-
   mara = {
     aliases = [ "ser8" ];
     channel = "unstable";
@@ -96,5 +86,16 @@
       ./workstation
     ];
     profile = "gui";
+  };
+
+  xarxes = {
+    aliases = [ "macbook" ];
+    channel = "unstable";
+    class = "darwin";
+    modules = [
+      ./xarxes
+    ];
+    profile = "gui";
+    system = "aarch64-darwin";
   };
 }
