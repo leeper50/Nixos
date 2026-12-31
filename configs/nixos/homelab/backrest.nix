@@ -15,9 +15,13 @@ let
   configFile = "${stateDir}/config.json";
 
   # Collect every restic backup across NixOS hosts that targets the NAS (RustFS).
-  allHostConfigs = lib.mapAttrs (_: system: system.config) self.nixosConfigurations // {
-    ${config.networking.hostName} = config;
-  };
+  allHostConfigs =
+    lib.mapAttrs (_: system: system.config) (
+      removeAttrs self.nixosConfigurations (lib.attrNames self.hostAliases)
+    )
+    // {
+      ${config.networking.hostName} = config;
+    };
 
   nasRepos = lib.concatLists (
     lib.mapAttrsToList (

@@ -3,6 +3,10 @@
 #
 # `proxmox` sets a VM's shape for OpenTofu (see OpenTofu/main.tf for defaults).
 # Only hosts that set it are created by OpenTofu.
+#
+# `aliases` are other names a host answers to while it is being renamed: extra
+# flake outputs (comin builds the running host's name), DNS records and Caddy
+# domains. Drop them once every host has switched.
 {
   action-runner = {
     channel = "stable";
@@ -41,6 +45,7 @@
   };
 
   nas = {
+    aliases = [ "lorkhan" ];
     channel = "stable";
     modules = [
       ./proxmox-vm

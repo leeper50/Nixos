@@ -64,6 +64,9 @@ in
   config = lib.mkMerge [
     (lib.mkIf config.local.caddy.enable {
       local = {
+        caddy.extraDomains = lib.mkIf (
+          cfg.domain == globals.domains.devicePrimary
+        ) globals.domains.aliasesPrimary;
         acme = {
           certs =
             lib.genAttrs allDomains (_: {
@@ -174,6 +177,16 @@ in
                     useACMEHost = domain;
                   }
                 ) cfg.traefikProxy.domains
+              )
+            ))
+            (lib.mkIf config.services.netbird.enable (
+              lib.genAttrs' globals.domains.aliasesNetbird (
+                domain:
+                lib.nameValuePair "*.${domain}" {
+                  extraConfig = "abort";
+                  serverAliases = [ domain ];
+                  useACMEHost = domain;
+                }
               )
             ))
             (lib.mkIf config.services.netbird.enable {

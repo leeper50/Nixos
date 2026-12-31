@@ -47,9 +47,13 @@ let
     }) categories
   ) layoutMap;
 
-  allHostConfigs = lib.mapAttrs (_: system: system.config) self.nixosConfigurations // {
-    ${config.networking.hostName} = config;
-  };
+  allHostConfigs =
+    lib.mapAttrs (_: system: system.config) (
+      removeAttrs self.nixosConfigurations (lib.attrNames self.hostAliases)
+    )
+    // {
+      ${config.networking.hostName} = config;
+    };
 
   mkService =
     {
@@ -145,11 +149,15 @@ in
       };
 
       services.homepage-dashboard = {
-        allowedHosts = lib.concatMapStringsSep "," (d: "home.${d}") [
-          "dellhplaptop.xyz"
-          globals.domains.deviceNetbird
-          globals.domains.devicePrimary
-        ];
+        allowedHosts =
+          lib.concatMapStringsSep "," (d: "home.${d}") [
+            "dellhplaptop.xyz"
+            globals.domains.deviceNetbird
+            globals.domains.devicePrimary
+          ]
+          + lib.concatMapStrings (d: ",home.${d}") (
+            globals.domains.aliasesNetbird ++ globals.domains.aliasesPrimary
+          );
 
         enable = true;
 

@@ -32,6 +32,8 @@ in
           allowPing = true;
           enable = true;
         };
+        # Bare old names (e.g. in database URLs) keep resolving to this host.
+        hosts."127.0.0.2" = globals.hostAliases;
         nameservers = lib.mkDefault globals.networking.nameservers.quad9;
         networkmanager.enable = true;
         nftables.enable = true;
@@ -53,7 +55,19 @@ in
       services.netbird = {
         enable = true;
         clients.default = {
-          config.DNSLabels = [ "*.${globals.hostName}" ];
+          # NetBird only reads these when a peer registers, so changing them
+          # needs the peer deleted and registered again. The bare names keep
+          # resolving when the peer is renamed in the dashboard.
+          config.DNSLabels = [
+            "*.${globals.hostName}"
+          ]
+          ++ lib.optionals (globals.hostAliases != [ ]) (
+            [ globals.hostName ]
+            ++ lib.concatMap (alias: [
+              "*.${alias}"
+              alias
+            ]) globals.hostAliases
+          );
           environment.NB_MANAGEMENT_URL = "https://netbird.${globals.domains.primary}";
           login = {
             enable = true;

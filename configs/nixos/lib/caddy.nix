@@ -48,5 +48,9 @@ let
 in
 lib.listToAttrs (
   lib.concatMap (domain: mkHosts domain true) publicDomains
-  ++ lib.optionals config.services.netbird.enable (mkHosts globals.domains.deviceNetbird false)
+  ++ lib.optionals config.services.netbird.enable (
+    lib.concatMap (domain: mkHosts domain false) (
+      [ globals.domains.deviceNetbird ] ++ globals.domains.aliasesNetbird
+    )
+  )
 )

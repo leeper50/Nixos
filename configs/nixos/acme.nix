@@ -69,8 +69,10 @@
       ) config.local.acme.certs;
     })
     (lib.mkIf (config.local.acme.enable && config.services.netbird.enable) {
-      # Add netbird machine cert to attrSet.
-      local.acme.certs."${globals.domains.deviceNetbird}" = { };
+      # Add netbird machine certs to attrSet.
+      local.acme.certs = lib.genAttrs (
+        [ globals.domains.deviceNetbird ] ++ globals.domains.aliasesNetbird
+      ) (_: { });
     })
   ];
 }

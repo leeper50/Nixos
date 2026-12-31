@@ -88,6 +88,12 @@ set -g requested_hosts $argv
 
 set -l nixos_hosts (list_attrs nixosConfigurations)
 set -l darwin_hosts (list_attrs darwinConfigurations)
+# Aliases are the same systems under another name; don't build them twice.
+set -l aliases (list_attrs hostAliases)
+for alias in $aliases
+    set nixos_hosts (string match -v -- $alias $nixos_hosts)
+    set darwin_hosts (string match -v -- $alias $darwin_hosts)
+end
 set -l known_hosts $nixos_hosts $darwin_hosts
 if test (count $known_hosts) -eq 0
     echo "error: found no host configurations to build" >&2

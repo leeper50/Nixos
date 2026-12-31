@@ -53,9 +53,9 @@ let
 
   # Server side.
   reporters = lib.attrNames (
-    lib.filterAttrs (
-      _: system: system.config.local.gatus.reporter.enable or false
-    ) self.nixosConfigurations
+    lib.filterAttrs (_: system: system.config.local.gatus.reporter.enable or false) (
+      removeAttrs self.nixosConfigurations (lib.attrNames self.hostAliases)
+    )
   );
   token = "\${PROBE_TOKEN}";
   externalEndpoints = lib.concatMap (

@@ -1,10 +1,14 @@
 {
   lib,
   hostName,
+  hosts,
   keys,
 }:
 let
+  aliasesOf = name: hosts.${name}.aliases or [ ];
   domains = rec {
+    aliasesNetbird = map (alias: "${alias}.${netbird}") (aliasesOf hostName);
+    aliasesPrimary = map (alias: "${alias}.${primary}") (aliasesOf hostName);
     deviceNetbird = "${hostName}.${netbird}";
     devicePrimary = "${hostName}.${primary}";
     netbird = "nb.${primary}";
@@ -12,9 +16,10 @@ let
   };
   mkHostRecords =
     domain:
-    lib.mapAttrs' (
+    lib.concatMapAttrs (
       n: v:
-      lib.nameValuePair "${n}.${domain}" (
+      lib.genAttrs (map (name: "${name}.${domain}") ([ n ] ++ aliasesOf n)) (
+        _:
         lib.filter (a: a != null) [
           v.ipv4
           v.ipv6
@@ -43,6 +48,7 @@ in
     sshPort = 2222;
   };
   fullName = "Walter Leeper";
+  hostAliases = aliasesOf hostName;
   inherit hostName;
   # Public keys from the secrets repo: keys.age.<name> and keys.ssh.<name>.
   inherit keys;
