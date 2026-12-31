@@ -46,6 +46,8 @@ in
             recipient = "2F7A99CBD7D51B34F8921A6E6014E165D58C6C21"
         '';
         packages = with pkgs; [
+          bitwarden-desktop
+          bitwarden-cli
           chezmoi
           corefonts
           file
@@ -212,8 +214,6 @@ in
         </Menu>
       '';
       home.packages = with pkgs; [
-        bitwarden-desktop
-        bitwarden-cli
         blender
         czkawka
         feishin
@@ -225,6 +225,7 @@ in
         kdePackages.kdenlive
         kdePackages.tokodon
         marktext
+        onlyoffice-desktopeditors
         parsec-bin
         photocraft
         pulseaudio
@@ -298,6 +299,7 @@ in
         };
       };
       services.wl-clip-persist.enable = true;
+      xdg.configFile."mimeapps.list".force = true;
       xdg.mimeApps = {
         enable = true;
         defaultApplications = {
@@ -332,7 +334,8 @@ in
         packages = with pkgs; [
           dbgate
           duti
-          libreoffice-bin
+          filezilla
+          freetube
           vlc-bin
           wireguard-tools
         ];

@@ -8,10 +8,6 @@
   ...
 }:
 {
-  home.packages = with pkgs; [
-    freetube
-    filezilla
-  ];
   imports = [
     (import ../../configs/home { inherit lib pkgs profile; })
     ../../configs/home/syncthing.nix
@@ -29,7 +25,6 @@
   ];
   local = {
     browsers = {
-      chromium.enable = false;
       firefox.enable = true;
       librewolf.enable = true;
     };

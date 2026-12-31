@@ -83,6 +83,7 @@ in
           libXft
           libXi
           libXinerama
+          libxkbcommon
           libxml2
           libXmu
           libXrandr
@@ -111,6 +112,7 @@ in
           tbb
           util-linux
           vulkan-loader
+          wayland
           xcbutil
           xcbutilimage
           xcbutilkeysyms
