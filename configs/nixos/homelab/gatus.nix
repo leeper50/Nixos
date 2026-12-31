@@ -1,10 +1,10 @@
 # Off-site outage alerting for the LAN, in two halves:
-# - local.gatus.enable (servercheap): Gatus, which emails through mailbox.org
+# - local.gatus.enable (magnus): Gatus, which emails through mailbox.org
 #   when a reported check fails or a reporter stops reporting. The push API is
 #   public (each push carries a bearer token); the status page is only on netbird.
 # - local.gatus.reporter.enable (a LAN host): checks the internet connection,
 #   the DNS VIP and the gotify path every minute and pushes each result to
-#   Gatus. Pushes go to servercheap's IP, so they don't depend on LAN DNS. If
+#   Gatus. Pushes go to magnus's IP, so they don't depend on LAN DNS. If
 #   Gatus can't be reached while the internet is up, falls back to gotify.
 {
   config,
@@ -99,7 +99,7 @@ let
     push() {
       printf 'header = "Authorization: Bearer %s"\n' "$token" |
         ${curl} -o /dev/null -K - -X POST -G \
-          --resolve ${publicDomain}:443:${net.hosts.servercheap.ipv4} \
+          --resolve ${publicDomain}:443:${net.hosts.magnus.ipv4} \
           --data-urlencode "success=$2" --data-urlencode "error=''${3:-}" \
           "https://${publicDomain}/api/v1/endpoints/${hostName}_$1/external" || pushFailed=1
     }
@@ -134,7 +134,7 @@ let
       count=0
     fi
     [ "$count" = 3 ] && ${notify} "gatus-reporter: Gatus unreachable" 8 \
-      "${hostName} can't push to ${publicDomain} (${net.hosts.servercheap.ipv4}) but the internet is up. Network outages won't be emailed until it's fixed."
+      "${hostName} can't push to ${publicDomain} (${net.hosts.magnus.ipv4}) but the internet is up. Network outages won't be emailed until it's fixed."
     echo "$count" > "$state"
     exit 0
   '';
@@ -149,7 +149,7 @@ in
 {
   options.local.gatus = {
     enable = lib.mkEnableOption "Gatus outage alerting for LAN reporters";
-    reporter.enable = lib.mkEnableOption "network outage checks reported to Gatus on servercheap";
+    reporter.enable = lib.mkEnableOption "network outage checks reported to Gatus on magnus";
   };
   config = lib.mkMerge [
     {
@@ -167,7 +167,7 @@ in
       };
       local.homepage.services.Gatus = {
         category = "Monitoring & Metrics";
-        href = "https://status.servercheap.${globals.domains.netbird}";
+        href = "https://status.magnus.${globals.domains.netbird}";
         icon = "sh-gatus.svg";
       };
       services.gatus = {
@@ -186,7 +186,7 @@ in
             to = globals.primaryEmail;
             username = globals.primaryEmail;
           };
-          # Skip heartbeat alerts while servercheap itself is offline.
+          # Skip heartbeat alerts while magnus itself is offline.
           connectivity.checker = {
             interval = "1m";
             target = "9.9.9.9:53";

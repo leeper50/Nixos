@@ -105,6 +105,10 @@ in
           ipv4 = "10.0.0.71";
           ipv6 = "${ipv6.prefix}:73b7:bc38:4b1c:18ba";
         };
+        magnus = {
+          ipv4 = "65.75.202.6";
+          ipv6 = "2606:cc0:11:2351::1";
+        };
         mara = {
           ipv4 = "10.0.0.30";
           ipv6 = "${ipv6.prefix}::30";
@@ -112,10 +116,6 @@ in
         nas = {
           ipv4 = "10.0.0.52";
           ipv6 = "${ipv6.prefix}::52";
-        };
-        servercheap = {
-          ipv4 = "65.75.202.6";
-          ipv6 = "2606:cc0:11:2351::1";
         };
       };
       ipv4 = rec {

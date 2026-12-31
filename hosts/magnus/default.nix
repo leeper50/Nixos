@@ -17,7 +17,7 @@
     };
     fluxer = {
       enable = true;
-      nodeIP = globals.networking.lan.hosts.servercheap.ipv4;
+      nodeIP = globals.networking.lan.hosts.magnus.ipv4;
     };
     gatus.enable = true;
     geoip = {
@@ -49,13 +49,13 @@
     interfaces.ens3 = {
       ipv4.addresses = [
         {
-          address = globals.networking.lan.hosts.servercheap.ipv4;
+          address = globals.networking.lan.hosts.magnus.ipv4;
           prefixLength = 25;
         }
       ];
       ipv6.addresses = [
         {
-          address = globals.networking.lan.hosts.servercheap.ipv6;
+          address = globals.networking.lan.hosts.magnus.ipv6;
           prefixLength = 64;
         }
       ];

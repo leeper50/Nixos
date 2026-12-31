@@ -44,6 +44,15 @@
     profile = "gui";
   };
 
+  magnus = {
+    aliases = [ "servercheap" ];
+    channel = "stable";
+    modules = [
+      ./magnus
+    ];
+    profile = "cli";
+  };
+
   mara = {
     aliases = [ "ser8" ];
     channel = "unstable";
@@ -79,14 +88,6 @@
         "zwave"
       ];
     };
-  };
-
-  servercheap = {
-    channel = "stable";
-    modules = [
-      ./servercheap
-    ];
-    profile = "cli";
   };
 
   xarxes = {

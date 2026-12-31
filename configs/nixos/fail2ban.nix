@@ -9,8 +9,8 @@ let
     "::1"
     "127.0.0.1/8"
     "162.233.151.119/32"
-    globals.networking.lan.hosts.servercheap.ipv4
-    globals.networking.lan.hosts.servercheap.ipv6
+    globals.networking.lan.hosts.magnus.ipv4
+    globals.networking.lan.hosts.magnus.ipv6
   ]
   ++ globals.networking.docker.subnets
   ++ globals.networking.lan.subnets
