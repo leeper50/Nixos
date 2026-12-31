@@ -2,12 +2,12 @@
   OpenClaw gateway (https://github.com/openclaw/nix-openclaw).
 
   Runs the gateway as the `openclaw` system user on loopback, behind Caddy at
-  claw.<domain>, with the workstation's Ollama as its model provider. The
+  claw.<domain>, with akatosh's Ollama as its model provider. The
   Control UI asks for the gateway token stored in openclaw_env.age
   (OPENCLAW_GATEWAY_TOKEN=...).
 
   With wakeMac set, a chat request that finds Ollama down sends Wake-on-LAN
-  magic packets to the workstation and waits for Ollama to answer.
+  magic packets to akatosh and waits for Ollama to answer.
 */
 {
   config,
@@ -118,13 +118,13 @@ in
       description = ''
         Ollama model name (as in `ollama list`) to declare and use as the
         default agent model. Declaring it means OpenClaw needn't ask Ollama
-        about it, so it resolves while the workstation sleeps. Null leaves the
+        about it, so it resolves while akatosh sleeps. Null leaves the
         choice to the Control UI.
       '';
       type = lib.types.nullOr lib.types.str;
     };
     ollamaUrl = lib.mkOption {
-      default = "http://${globals.networking.lan.hosts.workstation.ipv4}:11434";
+      default = "http://${globals.networking.lan.hosts.akatosh.ipv4}:11434";
       description = "Native Ollama API URL (without /v1, which breaks tool calling).";
       type = lib.types.str;
     };
@@ -187,12 +187,12 @@ in
         Model on this host's own Ollama (local.packages.ai.ollama) for
         OpenClaw's utility work: session titles, recaps, labels, progress
         narration. Keeps that off the primary model, which would otherwise
-        wake the workstation. Null leaves it to the primary.
+        wake akatosh. Null leaves it to the primary.
       '';
       type = lib.types.nullOr lib.types.str;
     };
     wakeMac = lib.mkOption {
-      default = globals.networking.lan.hosts.workstation.mac or null;
+      default = globals.networking.lan.hosts.akatosh.mac or null;
       description = "MAC to send Wake-on-LAN packets to when Ollama is down. Null disables waking.";
       type = lib.types.nullOr lib.types.str;
     };

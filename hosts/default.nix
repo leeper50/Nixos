@@ -26,6 +26,15 @@
     };
   };
 
+  akatosh = {
+    aliases = [ "workstation" ];
+    channel = "unstable";
+    modules = [
+      ./akatosh
+    ];
+    profile = "gui";
+  };
+
   kyne = {
     aliases = [ "laptop" ];
     channel = "unstable";
@@ -78,14 +87,6 @@
       ./servercheap
     ];
     profile = "cli";
-  };
-
-  workstation = {
-    channel = "unstable";
-    modules = [
-      ./workstation
-    ];
-    profile = "gui";
   };
 
   xarxes = {

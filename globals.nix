@@ -96,6 +96,11 @@ in
           ipv4 = "10.0.0.34";
           ipv6 = "${ipv6.prefix}::34";
         };
+        akatosh = {
+          ipv4 = "10.0.0.31";
+          ipv6 = "${ipv6.prefix}::31";
+          mac = "9c:6b:00:d4:b3:59";
+        };
         kyne = {
           ipv4 = "10.0.0.71";
           ipv6 = "${ipv6.prefix}:73b7:bc38:4b1c:18ba";
@@ -111,11 +116,6 @@ in
         servercheap = {
           ipv4 = "65.75.202.6";
           ipv6 = "2606:cc0:11:2351::1";
-        };
-        workstation = {
-          ipv4 = "10.0.0.31";
-          ipv6 = "${ipv6.prefix}::31";
-          mac = "9c:6b:00:d4:b3:59";
         };
       };
       ipv4 = rec {

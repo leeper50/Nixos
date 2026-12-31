@@ -9,7 +9,7 @@
 #
 #   just test                 # all hosts
 #   just test nas             # just nas
-#   just test nas workstation # just nas and workstation
+#   just test nas akatosh # just nas and akatosh
 
 cd (status dirname)/..
 
