@@ -61,6 +61,10 @@
       ];
     };
   };
+  services.journald.settings.Journal.SystemMaxUse = "500M";
   system.stateVersion = "25.11";
-  virtualisation.podman.autoPrune.enable = true;
+  virtualisation.podman.autoPrune = {
+    enable = true;
+    flags = [ "--all" ];
+  };
 }
