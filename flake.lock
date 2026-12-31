@@ -734,6 +734,27 @@
         "type": "github"
       }
     },
+    "nvforever": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1798685892,
+        "narHash": "sha256-tY67ROlsb5QIEe/0ZnV7UibKnOQ8orM4+zYBn0xxQZs=",
+        "owner": "Forever-Engine",
+        "repo": "NVForever",
+        "rev": "90319827070301f75c0ef16ffaee61f93410fd93",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Forever-Engine",
+        "repo": "NVForever",
+        "type": "github"
+      }
+    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -802,6 +823,7 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nur": "nur",
+        "nvforever": "nvforever",
         "plasma-manager": "plasma-manager",
         "secrets": "secrets",
         "stylix": "stylix"
@@ -826,6 +848,28 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nvforever",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798535976,
+        "narHash": "sha256-s2Rb9doqtgLWQ9nxrZ62fyJp6yvMp1mOjMp8+hIFBgU=",
+        "ref": "refs/heads/master",
+        "rev": "1f26bb4b0f4cecf7c26719a27b80a581808b037b",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/oxalica/rust-overlay"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/oxalica/rust-overlay"
       }
     },
     "secrets": {
