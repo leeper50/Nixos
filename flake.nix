@@ -63,10 +63,6 @@
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    nvforever = {
-      url = "github:Forever-Engine/NVForever";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -152,7 +148,6 @@
               nix-flatpak
               nix-vscode-extensions
               nur
-              nvforever
               plasma-manager
               stylix
               ;

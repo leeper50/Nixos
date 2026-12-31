@@ -3,7 +3,6 @@
 {
   config,
   lib,
-  nvforever,
   pkgs,
   systemType,
   ...
@@ -69,7 +68,6 @@ in
         pkgs.moonlight-qt
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        nvforever.packages.${pkgs.stdenv.hostPlatform.system}.default
         pkgs.amethyst-mod-manager
         pkgs.wowup-cf
       ]
@@ -172,41 +170,5 @@ in
         };
       };
     })
-    (forWalter (
-      lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        # Named after the launcher's window app id so desktops match the two.
-        xdg.desktopEntries."io.github.lootjunkieazza.NVForever" = {
-          name = "NVForever";
-          comment = "Open-source engine for Fallout: New Vegas (needs your own copy of the game)";
-          genericName = "Game engine";
-          exec = "nvforever-launcher";
-          # Copies just the image, keeping the whole source out of the closure.
-          icon = "${builtins.path {
-            name = "nvforever.png";
-            path = "${nvforever}/crates/nvf-launcher/assets/logo-256.png";
-          }}";
-          categories = [
-            "Game"
-            "RolePlaying"
-          ];
-          settings = {
-            Keywords = "Fallout;New Vegas;engine;launcher;";
-            StartupWMClass = "io.github.lootjunkieazza.NVForever";
-          };
-        };
-        xdg.mimeApps.defaultApplications =
-          lib.genAttrs' [
-            "gale"
-            "modl"
-            "nxm"
-            "ror2mm"
-            "wabbajack"
-          ] (scheme: lib.nameValuePair "x-scheme-handler/${scheme}" "amethystmodmanager-${scheme}.desktop")
-          // {
-            # The launcher writes this desktop file itself on first run.
-            "x-scheme-handler/nvforever" = "nvforever-launcher.desktop";
-          };
-      }
-    ))
   ];
 }
