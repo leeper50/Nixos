@@ -8,8 +8,8 @@
 # server that has the cache.
 #
 #   just test                 # all hosts
-#   just test nas             # just nas
-#   just test nas akatosh # just nas and akatosh
+#   just test lorkhan         # just lorkhan
+#   just test lorkhan akatosh # just lorkhan and akatosh
 
 cd (status dirname)/..
 

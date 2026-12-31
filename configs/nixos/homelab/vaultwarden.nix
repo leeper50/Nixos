@@ -44,7 +44,7 @@ in
         enable = true;
         # vaultwarden_env.age should contain these variables:
         # ADMIN_TOKEN   = `openssl rand -hex 24`
-        # DATABASE_URL  = `postgresql://vaultwarden:password@nas:5432/vaultwarden`
+        # DATABASE_URL  = `postgresql://vaultwarden:password@lorkhan:5432/vaultwarden`
         # SMTP_PASSWORD = `blah`
         dbBackend = "postgresql";
         environmentFile = config.age.secrets."vaultwarden_env.age".path;

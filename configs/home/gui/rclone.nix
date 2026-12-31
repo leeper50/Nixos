@@ -66,7 +66,7 @@ in
       Copyparty = {
         config = {
           type = "webdav";
-          url = "https://c.nas.${globals.domains.primary}";
+          url = "https://c.lorkhan.${globals.domains.primary}";
           vendor = "owncloud";
           pacer_min_sleep = "0.01ms";
           user = "walter";
@@ -76,7 +76,7 @@ in
       Nas = {
         config = {
           type = "smb";
-          host = "nas.${globals.domains.primary}";
+          host = "lorkhan.${globals.domains.primary}";
           port = 445;
           user = "walter";
         };
@@ -84,14 +84,14 @@ in
       };
       NasSftp = {
         config = sftpSettings // {
-          host = "nas.${globals.domains.primary}";
+          host = "lorkhan.${globals.domains.primary}";
         };
       };
       RustFS = {
         config = {
           type = "s3";
           provider = "Other";
-          endpoint = "https://s3.nas.${globals.domains.primary}";
+          endpoint = "https://s3.lorkhan.${globals.domains.primary}";
           region = "nas";
           force_path_style = true;
         };

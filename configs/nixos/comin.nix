@@ -15,7 +15,7 @@ let
   tokenPath = config.age.secrets."gotify_comin_token.age".path;
   url =
     if (!config.local.lan.enable && config.services.netbird.enable) then
-      "https://g.nas.${globals.domains.netbird}"
+      "https://g.lorkhan.${globals.domains.netbird}"
     else
       "https://g.dellhplaptop.xyz";
 

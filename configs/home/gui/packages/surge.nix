@@ -12,7 +12,7 @@ let
   settingsFile = "${configHome}/surge/settings.toml";
   staticSettings = pkgs.writeText "surge-settings.toml" ''
     [network]
-    proxy_url = "socks5://nas.${globals.domains.primary}:1080"
+    proxy_url = "socks5://lorkhan.${globals.domains.primary}:1080"
     [extension]
   '';
   writeSurgeSettings = pkgs.writeShellApplication {

@@ -77,7 +77,7 @@ in
       services.forgejo = {
         database = {
           createDatabase = false;
-          host = globals.networking.lan.hosts.nas.ipv4;
+          host = globals.networking.lan.hosts.lorkhan.ipv4;
           name = "forgejo";
           passwordFile = pass."postgresql_forgejo.age".path;
           type = "postgres";

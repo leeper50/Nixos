@@ -6,7 +6,7 @@
   ...
 }:
 let
-  hostIPv4 = globals.networking.lan.hosts.nas.ipv4;
+  hostIPv4 = globals.networking.lan.hosts.lorkhan.ipv4;
 in
 {
   imports = [

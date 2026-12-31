@@ -25,8 +25,8 @@ let
   netbirdDomain = "status.${globals.domains.deviceNetbird}";
   dnsTest = "dnstest.dellhplaptop.xyz";
   gotify = {
-    host = "g.nas.${globals.domains.primary}";
-    ip = net.hosts.nas.ipv4;
+    host = "g.lorkhan.${globals.domains.primary}";
+    ip = net.hosts.lorkhan.ipv4;
   };
 
   dig = server: name: ''

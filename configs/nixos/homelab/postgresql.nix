@@ -21,7 +21,7 @@ in
         entry N is only reachable over the network as database/role N
         (never as the postgres superuser), and requires an agenix
         secret named `postgresql_N.age` holding N's password, encrypted
-        for `nas` plus whichever swarm hosts need to connect.
+        for `lorkhan` plus whichever swarm hosts need to connect.
       '';
     };
   };

@@ -1,5 +1,5 @@
 {
-  "nas": {
+  "lorkhan": {
     "cores": 10,
     "data_disk_size": 200,
     "datastore_id": "nvme_tower",

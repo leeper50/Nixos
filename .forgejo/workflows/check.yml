@@ -23,7 +23,7 @@ jobs:
           ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
         run: |
           if [ -n "$ATTIC_TOKEN" ]; then
-            nix develop --command attic login nas https://attic.nas.dellhp.party "$ATTIC_TOKEN"
+            nix develop --command attic login lorkhan https://attic.lorkhan.dellhp.party "$ATTIC_TOKEN"
           fi
       - name: Format and lint
         run: nix build --print-build-logs .#checks.x86_64-linux.pre-commit

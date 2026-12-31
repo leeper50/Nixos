@@ -26,30 +26,12 @@
     profile = "gui";
   };
 
-  magnus = {
-    aliases = [ "servercheap" ];
-    channel = "stable";
-    modules = [
-      ./magnus
-    ];
-    profile = "cli";
-  };
-
-  mara = {
-    aliases = [ "ser8" ];
-    channel = "unstable";
-    modules = [
-      ./mara
-    ];
-    profile = "gui";
-  };
-
-  nas = {
-    aliases = [ "lorkhan" ];
+  lorkhan = {
+    aliases = [ "nas" ];
     channel = "stable";
     modules = [
       ./proxmox-vm
-      ./proxmox-vm/nas
+      ./proxmox-vm/lorkhan
     ];
     profile = "cli";
     proxmox = {
@@ -70,6 +52,24 @@
         "zwave"
       ];
     };
+  };
+
+  magnus = {
+    aliases = [ "servercheap" ];
+    channel = "stable";
+    modules = [
+      ./magnus
+    ];
+    profile = "cli";
+  };
+
+  mara = {
+    aliases = [ "ser8" ];
+    channel = "unstable";
+    modules = [
+      ./mara
+    ];
+    profile = "gui";
   };
 
   xarxes = {

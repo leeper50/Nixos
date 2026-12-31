@@ -24,7 +24,7 @@ in
         starting at 6379 — reordering this list reassigns ports), reachable
         over the network only from swarm nodes, and requires an agenix
         secret named `redis_N.age` holding N's password, encrypted for
-        `nas` plus whichever swarm hosts need to connect.
+        `lorkhan` plus whichever swarm hosts need to connect.
       '';
     };
   };

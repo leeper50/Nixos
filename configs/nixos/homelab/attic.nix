@@ -16,7 +16,7 @@ in
       default = "/mnt/attic";
       type = lib.types.str;
       description = ''
-        Where atticd keeps NAR chunks. On nas this is the mountpoint of the
+        Where atticd keeps NAR chunks. On lorkhan this is the mountpoint of the
         VM's data disk, so a full cache can't fill the root filesystem.
       '';
     };

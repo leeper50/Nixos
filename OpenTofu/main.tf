@@ -184,6 +184,12 @@ moved {
   to   = proxmox_virtual_environment_vm.nixos_vm["zenithar"]
 }
 
+# nas was renamed; without this OpenTofu would destroy and recreate the VM.
+moved {
+  from = proxmox_virtual_environment_vm.nixos_vm["nas"]
+  to   = proxmox_virtual_environment_vm.nixos_vm["lorkhan"]
+}
+
 resource "proxmox_download_file" "nixos_installer_iso" {
   for_each = local.nixos_vm_nodes
 
@@ -197,7 +203,7 @@ resource "proxmox_download_file" "nixos_installer_iso" {
 resource "proxmox_hardware_mapping_pci" "pci" {
   for_each = {
     tower-igpu = {
-      comment      = "tower Intel UHD 730 (nas / Jellyfin)"
+      comment      = "tower Intel UHD 730 (lorkhan / Jellyfin)"
       node         = "tower"
       id           = "8086:4692"
       path         = "0000:00:02.0"
@@ -205,7 +211,7 @@ resource "proxmox_hardware_mapping_pci" "pci" {
       iommu_group  = 0
     }
     tower-sata = {
-      comment      = "tower SATA controller with the two WD 8TB drives (nas /mnt/data)"
+      comment      = "tower SATA controller with the two WD 8TB drives (lorkhan /mnt/data)"
       node         = "tower"
       id           = "8086:7a62"
       path         = "0000:00:17.0"

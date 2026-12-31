@@ -8,7 +8,7 @@
 }:
 let
   cfg = config.local.mounts;
-  nas = "nas.${if cfg.netbird then globals.domains.netbird else globals.domains.primary}";
+  nas = "lorkhan.${if cfg.netbird then globals.domains.netbird else globals.domains.primary}";
   credentialsDir = "/run/smb-credentials";
   passwordSecret = user: "user_${user}_clear.age";
   common_options = [

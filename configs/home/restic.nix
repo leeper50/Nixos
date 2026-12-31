@@ -46,9 +46,9 @@ let
           environmentFile = rustfsEnvironmentFile;
           repository =
             if config.services.netbird.enable then
-              "s3:https://s3.nas.${globals.domains.netbird}/dhp-backups/${location}"
+              "s3:https://s3.lorkhan.${globals.domains.netbird}/dhp-backups/${location}"
             else
-              "s3:https://s3.nas.${globals.domains.primary}/dhp-backups/${location}";
+              "s3:https://s3.lorkhan.${globals.domains.primary}/dhp-backups/${location}";
         };
       };
   };

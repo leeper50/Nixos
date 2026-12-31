@@ -23,7 +23,7 @@ let
   containerService = "${config.virtualisation.oci-containers.backend}-fluxer";
   dataDir = "/var/lib/fluxer";
   # Gateway of Podman's default network, where resolved also listens so the
-  # container gets the host's split DNS (NetBird names such as s3.nas.nb.*).
+  # container gets the host's split DNS (NetBird names such as s3.lorkhan.nb.*).
   podmanGateway = "10.88.0.1";
 in
 {

@@ -64,7 +64,7 @@ nix-darwin macbook. Read `README.md` for the folder layout and the Proxmox VM wo
   merge instead of building.
 - **Commits:** `<scope>: <change>`, lowercase and imperative, where scope is
   the module or host touched (`redlib: switch to luciferscircle fork`,
-  `nas: enable redlib`, `flake: bump nixpkgs`).
+  `lorkhan: enable redlib`, `flake: bump nixpkgs`).
   - Add a body only when the diff doesn't explain why: workarounds, pins,
     non-obvious choices.
   - One logical change per commit, since pull requests are rebased onto
