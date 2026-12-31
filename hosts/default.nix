@@ -8,24 +8,6 @@
 # flake outputs (comin builds the running host's name), DNS records and Caddy
 # domains. Drop them once every host has switched.
 {
-  action-runner = {
-    channel = "stable";
-    modules = [
-      ./proxmox-vm
-      ./proxmox-vm/action-runner
-    ];
-    profile = "cli";
-    proxmox = {
-      node_name = "tower";
-      vm_id = 1005;
-      cores = 6;
-      memory = 8192;
-      datastore_id = "nvme_tower";
-      disk_size = 128;
-      data_disk_size = 0;
-    };
-  };
-
   akatosh = {
     aliases = [ "workstation" ];
     channel = "unstable";
@@ -99,5 +81,24 @@
     ];
     profile = "gui";
     system = "aarch64-darwin";
+  };
+
+  zenithar = {
+    aliases = [ "action-runner" ];
+    channel = "stable";
+    modules = [
+      ./proxmox-vm
+      ./proxmox-vm/zenithar
+    ];
+    profile = "cli";
+    proxmox = {
+      node_name = "tower";
+      vm_id = 1005;
+      cores = 6;
+      memory = 8192;
+      datastore_id = "nvme_tower";
+      disk_size = 128;
+      data_disk_size = 0;
+    };
   };
 }

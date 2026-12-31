@@ -181,7 +181,7 @@ in
                   ServerAliveInterval = 15;
                   User = "walter";
                 };
-                "action-runner" = {
+                "zenithar" = {
                   User = "root";
                 };
                 "tower" = {

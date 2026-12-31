@@ -92,10 +92,6 @@ in
       }
       // mkHostRecords domains.primary hosts;
       hosts = {
-        action-runner = {
-          ipv4 = "10.0.0.34";
-          ipv6 = "${ipv6.prefix}::34";
-        };
         akatosh = {
           ipv4 = "10.0.0.31";
           ipv6 = "${ipv6.prefix}::31";
@@ -116,6 +112,10 @@ in
         nas = {
           ipv4 = "10.0.0.52";
           ipv6 = "${ipv6.prefix}::52";
+        };
+        zenithar = {
+          ipv4 = "10.0.0.34";
+          ipv6 = "${ipv6.prefix}::34";
         };
       };
       ipv4 = rec {

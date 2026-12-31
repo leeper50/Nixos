@@ -178,6 +178,12 @@ resource "proxmox_virtual_environment_vm" "nixos_vm" {
   }
 }
 
+# action-runner was renamed; without this OpenTofu would destroy and recreate the VM.
+moved {
+  from = proxmox_virtual_environment_vm.nixos_vm["action-runner"]
+  to   = proxmox_virtual_environment_vm.nixos_vm["zenithar"]
+}
+
 resource "proxmox_download_file" "nixos_installer_iso" {
   for_each = local.nixos_vm_nodes
 
