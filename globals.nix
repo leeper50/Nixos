@@ -96,7 +96,7 @@ in
           ipv4 = "10.0.0.34";
           ipv6 = "${ipv6.prefix}::34";
         };
-        laptop = {
+        kyne = {
           ipv4 = "10.0.0.71";
           ipv6 = "${ipv6.prefix}:73b7:bc38:4b1c:18ba";
         };

@@ -26,10 +26,11 @@
     };
   };
 
-  laptop = {
+  kyne = {
+    aliases = [ "laptop" ];
     channel = "unstable";
     modules = [
-      ./laptop
+      ./kyne
     ];
     profile = "gui";
   };

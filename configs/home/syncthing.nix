@@ -12,7 +12,7 @@ let
   devices = {
     all = devices.desktops ++ devices.mobiles ++ devices.servers;
     desktops = [
-      "laptop"
+      "kyne"
       "macbook"
       "mara"
     ];
@@ -174,7 +174,7 @@ in
           guiAddress = "0.0.0.0:8384";
           settings = {
             devices = {
-              "laptop".id = "OO2HOLH-QXRS2H2-TMIJOF6-IJX7DHR-CX44KSR-AVQBAG5-5SRE73T-QGHATQQ";
+              "kyne".id = "OO2HOLH-QXRS2H2-TMIJOF6-IJX7DHR-CX44KSR-AVQBAG5-5SRE73T-QGHATQQ";
               "macbook".id = "MGESDGN-2WDZUXZ-2KVQYEH-X6P7F7C-5HQGBNZ-7LYP4AC-SSSCA5I-JCOTLAX";
               "mara".id = "C4SX6CY-XCTV4RT-QYKDWN3-72ERWJ4-2BXI5VW-YDABL22-PYWQSAC-YSF7YQI";
               "moto-g".id = "5NSRNJQ-XGLQYCX-M3ZKVYC-KDP3MMU-JJQWBBC-CSKWW6Y-FEUAHDW-YSZFQAA";
