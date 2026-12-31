@@ -14,7 +14,7 @@ let
     desktops = [
       "laptop"
       "macbook"
-      "ser8"
+      "mara"
     ];
     mobiles = [
       "moto-g"
@@ -176,10 +176,10 @@ in
             devices = {
               "laptop".id = "OO2HOLH-QXRS2H2-TMIJOF6-IJX7DHR-CX44KSR-AVQBAG5-5SRE73T-QGHATQQ";
               "macbook".id = "MGESDGN-2WDZUXZ-2KVQYEH-X6P7F7C-5HQGBNZ-7LYP4AC-SSSCA5I-JCOTLAX";
+              "mara".id = "C4SX6CY-XCTV4RT-QYKDWN3-72ERWJ4-2BXI5VW-YDABL22-PYWQSAC-YSF7YQI";
               "moto-g".id = "5NSRNJQ-XGLQYCX-M3ZKVYC-KDP3MMU-JJQWBBC-CSKWW6Y-FEUAHDW-YSZFQAA";
               "nas".id = "IVLPLIJ-7T2AQ35-I6QOUPL-TXM7D43-QSW2PF3-CDD3FVF-IJHJ6H4-QYXHFQ4";
               "phone".id = "LBLFNCY-MRGPFRW-XOIMRGV-T4Q57PM-CEA3YTC-P5YIPGG-3BBOH45-XLADQAL";
-              "ser8".id = "C4SX6CY-XCTV4RT-QYKDWN3-72ERWJ4-2BXI5VW-YDABL22-PYWQSAC-YSF7YQI";
               "tablet".id = "PBXQVP4-BPXY3EV-U45PSLY-ZTYAEKP-L4VJKS5-SJ2B6EE-5DZOUKV-PZKFJQZ";
             };
             folders = lib.mapAttrs (_: folder: {

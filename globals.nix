@@ -100,13 +100,13 @@ in
           ipv4 = "10.0.0.71";
           ipv6 = "${ipv6.prefix}:73b7:bc38:4b1c:18ba";
         };
+        mara = {
+          ipv4 = "10.0.0.30";
+          ipv6 = "${ipv6.prefix}::30";
+        };
         nas = {
           ipv4 = "10.0.0.52";
           ipv6 = "${ipv6.prefix}::52";
-        };
-        ser8 = {
-          ipv4 = "10.0.0.30";
-          ipv6 = "${ipv6.prefix}::30";
         };
         servercheap = {
           ipv4 = "65.75.202.6";

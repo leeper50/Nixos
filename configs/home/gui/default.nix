@@ -189,8 +189,8 @@ in
                   Port = 22;
                   User = "root";
                 };
-                "ser8" = {
-                  HostName = "ser8.local";
+                "mara" = {
+                  HostName = "mara.local";
                 };
               };
         };

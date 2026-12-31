@@ -44,6 +44,15 @@
     system = "aarch64-darwin";
   };
 
+  mara = {
+    aliases = [ "ser8" ];
+    channel = "unstable";
+    modules = [
+      ./mara
+    ];
+    profile = "gui";
+  };
+
   nas = {
     aliases = [ "lorkhan" ];
     channel = "stable";
@@ -70,14 +79,6 @@
         "zwave"
       ];
     };
-  };
-
-  ser8 = {
-    channel = "unstable";
-    modules = [
-      ./ser8
-    ];
-    profile = "gui";
   };
 
   servercheap = {
