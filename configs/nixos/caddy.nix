@@ -133,7 +133,6 @@ in
                 lib.strings.join " " (
                   localIps
                   ++ [
-                    globals.networking.lan.hosts.racknerd.ipv4
                     globals.networking.lan.hosts.servercheap.ipv4
                     globals.networking.lan.hosts.servercheap.ipv6
                   ]

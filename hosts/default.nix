@@ -67,14 +67,6 @@
     };
   };
 
-  racknerd = {
-    channel = "stable";
-    modules = [
-      ./racknerd
-    ];
-    profile = "cli";
-  };
-
   ser8 = {
     channel = "unstable";
     modules = [

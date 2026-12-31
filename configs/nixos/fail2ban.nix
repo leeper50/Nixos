@@ -9,7 +9,6 @@ let
     "::1"
     "127.0.0.1/8"
     "162.233.151.119/32"
-    globals.networking.lan.hosts.racknerd.ipv4
     globals.networking.lan.hosts.servercheap.ipv4
     globals.networking.lan.hosts.servercheap.ipv6
   ]

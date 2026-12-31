@@ -98,10 +98,6 @@ in
           ipv4 = "10.0.0.52";
           ipv6 = "${ipv6.prefix}::52";
         };
-        racknerd = {
-          ipv4 = "107.174.237.4";
-          ipv6 = null;
-        };
         ser8 = {
           ipv4 = "10.0.0.30";
           ipv6 = "${ipv6.prefix}::30";
