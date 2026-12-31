@@ -153,7 +153,7 @@ in
               config.age.secrets."fluxer_env.age".path
             ];
             # renovate: datasource=docker
-            image = "ghcr.io/fluxerapp/fluxer:2026.1229.162338@sha256:78eb87fbfc9fdbf61e8054ea038c64f6b764ca24d5c09acef7c9214fd6feb648";
+            image = "ghcr.io/fluxerapp/fluxer:2026.1231.64307@sha256:ba5c91778ab2f2cec16d2f12aa4859389d67e2676ee86e1fbe027e6867179562";
             ports = [
               "127.0.0.1:${toString cfg.ports.http}:8080/tcp"
               "${toString cfg.ports.rtcTcp}:${toString cfg.ports.rtcTcp}/tcp"
