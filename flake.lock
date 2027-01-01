@@ -831,11 +831,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798742571,
-        "narHash": "sha256-Tv6wCn6gx9fyUOlBqe4GouUWAHDCA4ODwAytiAHzhLM=",
+        "lastModified": 1798839659,
+        "narHash": "sha256-XQeCR/nliOL/sJPuzTM6z05zJJeYMzVlt4VVW0IJlF4=",
         "ref": "refs/heads/main",
-        "rev": "02bc4b7801e895d6b7bda4e76ca2f2fdfb3464ae",
-        "revCount": 70,
+        "rev": "3a24d31add716361c52f11b4e23364ed56d8c48d",
+        "revCount": 73,
         "type": "git",
         "url": "ssh://git@fj.dellhplaptop.xyz:2222/wleeper13/nix-private.git"
       },

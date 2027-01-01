@@ -181,9 +181,6 @@ in
                   ServerAliveInterval = 15;
                   User = "walter";
                 };
-                "zenithar" = {
-                  User = "root";
-                };
                 "tower" = {
                   HostName = "10.0.0.51";
                   Port = 22;

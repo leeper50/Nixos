@@ -113,10 +113,6 @@ in
           ipv4 = "10.0.0.30";
           ipv6 = "${ipv6.prefix}::30";
         };
-        zenithar = {
-          ipv4 = "10.0.0.34";
-          ipv6 = "${ipv6.prefix}::34";
-        };
       };
       ipv4 = rec {
         gateway = "10.0.0.1";

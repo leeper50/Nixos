@@ -178,12 +178,6 @@ resource "proxmox_virtual_environment_vm" "nixos_vm" {
   }
 }
 
-# action-runner was renamed; without this OpenTofu would destroy and recreate the VM.
-moved {
-  from = proxmox_virtual_environment_vm.nixos_vm["action-runner"]
-  to   = proxmox_virtual_environment_vm.nixos_vm["zenithar"]
-}
-
 # nas was renamed; without this OpenTofu would destroy and recreate the VM.
 moved {
   from = proxmox_virtual_environment_vm.nixos_vm["nas"]

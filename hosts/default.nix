@@ -82,23 +82,4 @@
     profile = "gui";
     system = "aarch64-darwin";
   };
-
-  zenithar = {
-    aliases = [ "action-runner" ];
-    channel = "stable";
-    modules = [
-      ./proxmox-vm
-      ./proxmox-vm/zenithar
-    ];
-    profile = "cli";
-    proxmox = {
-      node_name = "tower";
-      vm_id = 1005;
-      cores = 6;
-      memory = 8192;
-      datastore_id = "nvme_tower";
-      disk_size = 128;
-      data_disk_size = 0;
-    };
-  };
 }
