@@ -30,8 +30,7 @@
     aliases = [ "nas" ];
     channel = "stable";
     modules = [
-      ./proxmox-vm
-      ./proxmox-vm/lorkhan
+      ./lorkhan
     ];
     profile = "cli";
     proxmox = {

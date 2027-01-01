@@ -6,22 +6,31 @@
   ...
 }:
 let
-  hostIPv4 = globals.networking.lan.hosts.lorkhan.ipv4;
+  inherit (globals.networking) lan;
+  hostIPv4 = lan.hosts.lorkhan.ipv4;
 in
 {
   imports = [
-    ../../../configs/nixos/homelab
-    ../../../configs/home/syncthing.nix
+    ../../configs/home/syncthing.nix
+    ../../configs/nixos
+    ../../configs/nixos/homelab
+    ./disk-config.nix
+    ./hardware-configuration.nix
     disko.nixosModules.disko
-    (import ../vm-disk-config.nix {
-      dataMountpoint = "/mnt/attic";
-      dataFormat = "xfs";
-      extraDisks.docker = {
-        mountpoint = "/var/lib/docker";
-        format = "xfs";
-      };
-    })
   ];
+  boot = {
+    kernel.sysctl = {
+      "vm.swappiness" = 10;
+      "vm.vfs_cache_pressure" = 500;
+    };
+    loader = {
+      efi.canTouchEfiVariables = true;
+      systemd-boot = {
+        configurationLimit = 1;
+        enable = true;
+      };
+    };
+  };
   environment.systemPackages = with pkgs; [
     nvtopPackages.intel
   ];
@@ -63,7 +72,14 @@ in
       };
     };
     fail2ban.jails.traefik.enable = true;
-    forgejo.server.enable = true;
+    forgejo = {
+      runner = {
+        enable = true;
+        nixHost = true;
+        uuid = "04f4e7b8-0cb7-4a22-82ce-d29e2be00bf5";
+      };
+      server.enable = true;
+    };
     gatus.reporter.enable = true;
     geoip.enable = true;
     gotify.enable = true;
@@ -142,17 +158,26 @@ in
     };
   };
   networking = {
+    defaultGateway6.interface = "ens18";
     interfaces.ens18 = {
-      ipv4.addresses = lib.mkAfter [
+      ipv4.addresses = [
         {
-          address = lib.head globals.networking.lan.dns;
-          prefixLength = 8;
+          address = hostIPv4;
+          prefixLength = lib.toIntBase10 lan.ipv4.subnetMask;
+        }
+        {
+          address = lib.head lan.dns;
+          prefixLength = lib.toIntBase10 lan.ipv4.subnetMask;
         }
       ];
-      ipv6.addresses = lib.mkAfter [
+      ipv6.addresses = [
         {
-          address = lib.elemAt globals.networking.lan.dns 1;
-          prefixLength = lib.toIntBase10 globals.networking.lan.ipv6.subnetMask;
+          address = lan.hosts.lorkhan.ipv6;
+          prefixLength = lib.toIntBase10 lan.ipv6.subnetMask;
+        }
+        {
+          address = lib.elemAt lan.dns 1;
+          prefixLength = lib.toIntBase10 lan.ipv6.subnetMask;
         }
       ];
     };
@@ -172,5 +197,8 @@ in
     loadModels = [ "qwen3:4b-instruct-2507-q4_K_M" ];
     package = pkgs.ollama;
   };
+  services.qemuGuest.enable = true;
+  services.spice-vdagentd.enable = true;
+  systemd.services.qemu-guest-agent.serviceConfig.Restart = "always";
   system.stateVersion = "25.11";
 }
