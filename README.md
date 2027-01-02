@@ -51,3 +51,7 @@ To add a VM:
 3. Run `just tofu apply` to create the VM. This regenerates `OpenTofu/vms.json` first.
 4. Run `just mkHost --build --root_pass <pass> [--target <ip>] <host>`.
 5. Commit the Nix changes, `vms.json` and `terraform.tfstate` together.
+
+## Reinstalling a host from a backup
+
+`just mkHost --build --no-reboot --root_pass <pass> --target <ip> <host>` works on physical machines booted from the NixOS installer too. It wipes the disks in the host's disko config, installs, and leaves the new system mounted at `/mnt`. Restore the backup there, including `/etc/ssh/ssh_host_*`, `/etc/age`, `/etc/machine-id` and the `/etc/passwd`, `group`, `shadow`, `subuid` and `subgid` files, then run `umount -R /mnt` and reboot.
