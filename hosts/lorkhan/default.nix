@@ -8,6 +8,7 @@
 let
   inherit (globals.networking) lan;
   hostIPv4 = lan.hosts.lorkhan.ipv4;
+  lanInterface = "lan0";
 in
 {
   imports = [
@@ -26,7 +27,7 @@ in
     loader = {
       efi.canTouchEfiVariables = true;
       systemd-boot = {
-        configurationLimit = 1;
+        configurationLimit = 10;
         enable = true;
       };
     };
@@ -39,7 +40,6 @@ in
       device = "/dev/disk/by-uuid/f7f51e6b-f23b-4aee-9498-6430dff7401e";
       fsType = "btrfs";
       options = [
-        "degraded"
         "nofail"
         "noatime"
         "space_cache=v2"
@@ -158,8 +158,8 @@ in
     };
   };
   networking = {
-    defaultGateway6.interface = "ens18";
-    interfaces.ens18 = {
+    defaultGateway6.interface = lanInterface;
+    interfaces.${lanInterface} = {
       ipv4.addresses = [
         {
           address = hostIPv4;
@@ -185,7 +185,10 @@ in
   services.btrfs.autoScrub = {
     enable = true;
     interval = "weekly";
-    fileSystems = [ "/mnt/data" ];
+    fileSystems = [
+      "/"
+      "/mnt/data"
+    ];
   };
   services.ollama = {
     environmentVariables = {
@@ -197,8 +200,10 @@ in
     loadModels = [ "qwen3:4b-instruct-2507-q4_K_M" ];
     package = pkgs.ollama;
   };
-  services.qemuGuest.enable = true;
-  services.spice-vdagentd.enable = true;
-  systemd.services.qemu-guest-agent.serviceConfig.Restart = "always";
+  # Name the 10 GbE card by MAC
+  systemd.network.links."10-lan" = {
+    matchConfig.PermanentMACAddress = "98:b7:85:22:6e:68";
+    linkConfig.Name = lanInterface;
+  };
   system.stateVersion = "25.11";
 }

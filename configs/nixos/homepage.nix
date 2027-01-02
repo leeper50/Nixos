@@ -210,9 +210,7 @@ in
               cpu = true;
               disk = [
                 "/"
-                "/mnt/attic"
                 "/mnt/data"
-                "/var/lib/docker"
               ];
               memory = true;
             };

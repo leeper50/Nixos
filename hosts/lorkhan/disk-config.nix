@@ -1,76 +1,77 @@
-# The disks' serials are set in OpenTofu/main.tf.
 let
   btrfsOptions = [
     "compress=zstd"
     "noatime"
   ];
-  mkXfsDisk = name: mountpoint: {
-    type = "disk";
-    device = "/dev/disk/by-id/virtio-lorkhan-${name}";
+  mkSubvolume = mountpoint: {
+    inherit mountpoint;
+    mountOptions = btrfsOptions;
+  };
+  mkEsp = content: {
+    priority = 1;
+    size = "2G";
+    type = "EF00";
     content = {
-      type = "gpt";
-      partitions.data = {
-        size = "100%";
-        content = {
-          type = "filesystem";
-          format = "xfs";
-          inherit mountpoint;
-          mountOptions = [ "noatime" ];
-        };
-      };
-    };
+      type = "filesystem";
+      format = "vfat";
+    }
+    // content;
+  };
+  swap = {
+    priority = 2;
+    size = "16G";
+    content.type = "swap";
   };
 in
 {
   disko.devices.disk = {
-    main = {
+    # disko formats disks in alphabetical order, and this one's root partition
+    # has to exist before mkfs.btrfs runs on "primary".
+    mirror = {
       type = "disk";
-      device = "/dev/disk/by-id/virtio-lorkhan-root";
+      device = "/dev/disk/by-id/nvme-SOLIDIGM_SSDPFKNU010TZ_BTEH23111BHC1P0B";
       content = {
         type = "gpt";
         partitions = {
-          ESP = {
-            priority = 1;
-            name = "ESP";
-            start = "1M";
-            end = "128M";
-            type = "EF00";
-            content = {
-              type = "filesystem";
-              format = "vfat";
-              mountpoint = "/boot";
-              mountOptions = [ "umask=0077" ];
-            };
+          # Spare: formatted, but not mounted or kept in sync with /boot.
+          ESP = mkEsp { };
+          inherit swap;
+          root.size = "100%";
+        };
+      };
+    };
+    primary = {
+      type = "disk";
+      device = "/dev/disk/by-id/nvme-Samsung_SSD_970_EVO_1TB_S5H9NS0NB78003F";
+      content = {
+        type = "gpt";
+        partitions = {
+          ESP = mkEsp {
+            mountpoint = "/boot";
+            mountOptions = [ "umask=0077" ];
           };
+          inherit swap;
           root = {
             size = "100%";
             content = {
               type = "btrfs";
-              extraArgs = [ "-f" ];
+              extraArgs = [
+                "-f"
+                "-d raid1"
+                "-m raid1"
+                "/dev/disk/by-partlabel/disk-mirror-root"
+              ];
               subvolumes = {
-                "/root" = {
-                  mountpoint = "/";
-                  mountOptions = btrfsOptions;
-                };
-                "/home" = {
-                  mountpoint = "/home";
-                  mountOptions = btrfsOptions;
-                };
-                "/nix" = {
-                  mountpoint = "/nix";
-                  mountOptions = btrfsOptions;
-                };
-                "/swap" = {
-                  mountpoint = "/.swapvol";
-                  swap.swapfile.size = "4G";
-                };
+                "/root" = mkSubvolume "/";
+                "/home" = mkSubvolume "/home";
+                "/nix" = mkSubvolume "/nix";
+                "/attic" = mkSubvolume "/mnt/attic";
+                "/docker" = mkSubvolume "/var/lib/docker";
               };
             };
           };
         };
       };
     };
-    data = mkXfsDisk "data" "/mnt/attic";
-    docker = mkXfsDisk "docker" "/var/lib/docker";
   };
 }

@@ -1,19 +1,24 @@
-{ lib, modulesPath, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 {
   imports = [
-    (modulesPath + "/profiles/qemu-guest.nix")
+    (modulesPath + "/installer/scan/not-detected.nix")
   ];
   boot.initrd.availableKernelModules = [
-    "ata_piix"
+    "ahci"
+    "nvme"
     "sd_mod"
-    "sr_mod"
-    "uhci_hcd"
-    "virtio_net"
-    "virtio_pci"
-    "virtio_scsi"
+    "usb_storage"
+    "usbhid"
+    "xhci_pci"
   ];
   boot.extraModulePackages = [ ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "virtio_balloon" ];
+  boot.kernelModules = [ "kvm-intel" ];
+  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 }
