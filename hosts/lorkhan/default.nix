@@ -33,6 +33,7 @@ in
     };
   };
   environment.systemPackages = with pkgs; [
+    hdparm
     nvtopPackages.intel
   ];
   fileSystems = {
@@ -184,12 +185,16 @@ in
   };
   services.btrfs.autoScrub = {
     enable = true;
-    interval = "weekly";
+    interval = "monthly";
     fileSystems = [
       "/"
       "/mnt/data"
     ];
   };
+  # Spin the 8 TB drives down after an hour idle (242 = 2 x 30 minutes).
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{ID_MODEL}=="WDC_WD80EAZZ*", RUN+="${lib.getExe pkgs.hdparm} -S 242 /dev/%k"
+  '';
   services.ollama = {
     environmentVariables = {
       # Home assistant and openclaw each get a slot.
