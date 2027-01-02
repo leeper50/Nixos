@@ -48,6 +48,7 @@
     casks = config.home-manager.users.walter.local.homebrew.casks;
     enable = true;
     enableFishIntegration = true;
+    onActivation.cleanup = "zap";
   };
   home-manager.backupFileExtension = "home_manager_backup";
   nix = {

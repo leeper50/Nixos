@@ -62,6 +62,12 @@ in
         '')
       ];
     })
+    (lib.optionalAttrs (systemType == "NixDarwin") {
+      local.homebrew.casks = [
+        "discord"
+        "steam"
+      ];
+    })
     (forWalter {
       home.packages = [
         pkgs.cinny-desktop
