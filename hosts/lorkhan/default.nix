@@ -148,7 +148,7 @@ in
         user = "root";
       };
       postgresql = {
-        paths = [ "/mnt/data/postgresql-backups" ];
+        paths = [ "/mnt/safe/postgresql-backups" ];
         user = "root";
       };
     };

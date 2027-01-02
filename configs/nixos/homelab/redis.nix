@@ -51,14 +51,14 @@ in
       description = "Dump Redis databases for backup";
       requires = map (name: "redis-${name}.service") config.local.redis.databases;
       script = ''
-        mkdir -p /mnt/data/redis-backups
+        mkdir -p /mnt/safe/redis-backups
       ''
       + lib.concatMapStrings (name: ''
         PASSWORD_FILE="${config.age.secrets."redis_${name}.age".path}"
         if [ -f "$PASSWORD_FILE" ]; then
           ${pkgs.valkey}/bin/redis-cli -p ${toString ports.${name}} -a "$(cat "$PASSWORD_FILE")" --no-auth-warning \
-            --rdb /mnt/data/redis-backups/${name}.rdb.tmp
-          mv /mnt/data/redis-backups/${name}.rdb.tmp /mnt/data/redis-backups/${name}.rdb
+            --rdb /mnt/safe/redis-backups/${name}.rdb.tmp
+          mv /mnt/safe/redis-backups/${name}.rdb.tmp /mnt/safe/redis-backups/${name}.rdb
         else
           echo "redis_${name}.age not yet available — deploy after rekeying"
         fi
@@ -66,7 +66,7 @@ in
       serviceConfig = {
         Type = "oneshot";
       };
-      unitConfig.RequiresMountsFor = [ "/mnt/data" ];
+      unitConfig.RequiresMountsFor = [ "/mnt/safe" ];
     };
     systemd.timers.redis-backup = lib.mkIf (config.local.redis.databases != [ ]) {
       description = "Daily Redis dump timer";

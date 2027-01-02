@@ -67,6 +67,7 @@ in
                 "/nix" = mkSubvolume "/nix";
                 "/attic" = mkSubvolume "/mnt/attic";
                 "/docker" = mkSubvolume "/var/lib/docker";
+                "/safe" = mkSubvolume "/mnt/safe";
               };
             };
           };

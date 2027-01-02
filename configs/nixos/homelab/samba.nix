@@ -137,7 +137,7 @@ in
       // macSettings;
       TimeMachine = {
         comment = "Time Machine backups";
-        path = "/mnt/data/TimeMachine";
+        path = "/mnt/safe/TimeMachine";
         browseable = "yes";
         writable = "yes";
         "create mask" = "0600";
@@ -157,12 +157,15 @@ in
           "winbindd"
         ])
         (_: {
-          unitConfig.RequiresMountsFor = [ "/mnt/data" ];
+          unitConfig.RequiresMountsFor = [
+            "/mnt/data"
+            "/mnt/safe"
+          ];
         })
       )
       {
         samba-smbd.preStart = ''
-          install -d -m 0700 -o walter -g walter /mnt/data/TimeMachine
+          install -d -m 0700 -o walter -g walter /mnt/safe/TimeMachine
         '';
         samba-smbd.postStart =
           let

@@ -91,25 +91,25 @@ in
       requires = [ "postgresql.service" ];
       script = lib.concatMapStrings (name: ''
         ${config.services.postgresql.package}/bin/pg_dump -h /run/postgresql -U postgres -Fc \
-          -f /mnt/data/postgresql-backups/${name}.dump.tmp ${name}
-        chmod 0644 /mnt/data/postgresql-backups/${name}.dump.tmp
-        mv /mnt/data/postgresql-backups/${name}.dump.tmp /mnt/data/postgresql-backups/${name}.dump
+          -f /mnt/safe/postgresql-backups/${name}.dump.tmp ${name}
+        chmod 0644 /mnt/safe/postgresql-backups/${name}.dump.tmp
+        mv /mnt/safe/postgresql-backups/${name}.dump.tmp /mnt/safe/postgresql-backups/${name}.dump
       '') config.local.postgresql.databases;
       serviceConfig = {
         ExecStartPre = [
           (
             "+"
             + pkgs.writeShellScript "postgresql-create-backup-dir" ''
-              mkdir -p /mnt/data/postgresql-backups
-              chown postgres:postgres /mnt/data/postgresql-backups
-              chmod 0755 /mnt/data/postgresql-backups
+              mkdir -p /mnt/safe/postgresql-backups
+              chown postgres:postgres /mnt/safe/postgresql-backups
+              chmod 0755 /mnt/safe/postgresql-backups
             ''
           )
         ];
         Type = "oneshot";
         User = "postgres";
       };
-      unitConfig.RequiresMountsFor = [ "/mnt/data" ];
+      unitConfig.RequiresMountsFor = [ "/mnt/safe" ];
     };
     systemd.timers.postgresql-backup = lib.mkIf (config.local.postgresql.databases != [ ]) {
       description = "Daily PostgreSQL dump timer";

@@ -26,13 +26,13 @@
           9001
         ];
       };
-      systemd.services.rustfs.unitConfig.RequiresMountsFor = [ "/mnt/data" ];
+      systemd.services.rustfs.unitConfig.RequiresMountsFor = [ "/mnt/safe" ];
       services.rustfs = {
         enable = true;
         environmentFile = config.age.secrets."restic_rustfs_env.age".path;
         settings = {
           RUSTFS_REGION = "nas";
-          RUSTFS_VOLUMES = "/mnt/data/rustfs";
+          RUSTFS_VOLUMES = "/mnt/safe/rustfs";
         };
       };
     })
